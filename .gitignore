@@ -1,0 +1,12 @@
+# Local builds and development tools
+/dist/
+/node_modules/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
