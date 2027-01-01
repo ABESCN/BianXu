@@ -1,0 +1,1151 @@
+/* Copyright 2026-2027 ABESCN · Apache-2.0 · https://github.com/ABESCN/BianXu */
+
+/* 辩序 / 主题与基础控件 */
+:root {
+  color-scheme: dark;
+  --blue: #94b9e4;
+  --red: #e9aaa7;
+  --amber: #ffca68;
+  --urgent: #ff8b84;
+  --gutter: clamp(24px,5vw,80px);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(.22,.8,.28,1);
+  --line-soft: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+:root.light {
+  color-scheme: light;
+  --amber: #9c5a02;
+  --urgent: #b52c26;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font: 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,p { margin: 0 }
+h1,h2,h3 { line-height: 1.35; font-weight: 600 }
+h2 { font-size: 18px; letter-spacing: .01em }
+::selection { color: var(--ink); background: var(--fill) }
+.muted { color: var(--sub) }
+.small { font-size: 13px }
+.error { color: var(--urgent); font-size: 14px }
+.wrap {
+  width: min(1184px,100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.row,.between,.tools,.bar,.brand,.heading,.online,.live,.badge,.sideHead,.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.between,.bar { justify-content: space-between }
+.tools { flex-wrap: wrap }
+.stack { display: grid; gap: 16px; min-width: 0 }
+.two,.names { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px }
+.icon {
+  width: 18px; height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+button,input,textarea,select { font: inherit; color: inherit; margin: 0 }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 15px;
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--button);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s, border-color .18s, color .18s, box-shadow .2s, transform .18s var(--ease);
+}
+button.flat { border-color: transparent; background: transparent; color: var(--label) }
+button.only { width: 38px; min-height: 38px; padding: 0 }
+button.primary {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 600;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 4px #0000000a;
+}
+button:disabled { opacity: .42; cursor: default }
+@media (hover:hover) {
+  button:enabled:hover {
+    background: var(--hover);
+    border-color: color-mix(in srgb,var(--fg) 30%,var(--line));
+  }
+  .flat:enabled:hover { color: var(--fg); background: var(--line-soft); border-color: transparent }
+  .primary:enabled:hover {
+    color: var(--ink);
+    background: color-mix(in srgb,var(--fill) 89%,white);
+    border-color: transparent;
+    box-shadow: 0 3px 20px var(--highlight);
+  }
+  .light .primary:enabled:hover { background: color-mix(in srgb,var(--fill) 90%,black) }
+}
+button:enabled:active { transform: scale(.975); transition-duration: .08s }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+label.field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--label);
+  line-height: 1.45;
+}
+input:not([type=checkbox],[type=color],[type=range]),textarea,select {
+  width: 100%;
+  min-width: 0;
+  height: var(--input-h,44px);
+  appearance: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+  caret-color: var(--accent);
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: var(--field);
+  transition: border-color .18s, box-shadow .18s, background-color .18s;
+}
+input::placeholder,textarea::placeholder { color: var(--dim); opacity: 1 }
+textarea { min-height: 78px; resize: vertical }
+select {
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23838992' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+select:disabled { opacity: .7; cursor: default }
+.field :is(input:not([type=color],[type=range]),textarea,select):enabled:hover {
+  border-color: color-mix(in srgb,var(--edge) 68%,var(--sub));
+}
+.field :is(input:not([type=color],[type=range]),textarea,select):enabled:focus {
+  outline: none;
+  border-color: var(--team,var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--team,var(--accent)) 12%,transparent);
+}
+.field :is(input,textarea):user-invalid:not(:focus) { border-color: var(--urgent) }
+
+/* 顶栏 */
+.main { border-bottom: 1px solid var(--line) }
+.bar { min-height: var(--bar) }
+.brand { gap: 11px; white-space: nowrap }
+.mark { width: 34px; height: 34px; color: var(--accent) }
+.brand span { font-size: 22px; font-weight: 650; letter-spacing: .08em }
+.brand small {
+  border-left: 1px solid var(--edge);
+  padding-left: 16px;
+  margin-left: 4px;
+  color: var(--sub);
+  font: 550 11px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing: .16em;
+}
+.utilities { gap: 5px }
+.utilities button { color: var(--sub); min-height: 38px; font-size: 13px }
+.utilities .icon { width: 20px; height: 20px }
+.utilities .shortcut { padding-inline: 11px }
+.shortcut svg:last-child,.themeSwitch .moon,.light .themeSwitch svg:last-child { display: none }
+.light .themeSwitch .moon { display: block }
+.themeSwitch { margin-right: -8px }
+.themeSwitch .icon { transition: transform .38s var(--ease) }
+.themeSwitch:hover .icon { transform: rotate(26deg) }
+.online,.live { color: var(--sub); font-size: 13px; gap: 9px; white-space: nowrap }
+.online::after {
+  content: "";
+  height: 16px;
+  width: 1px;
+  background: var(--edge);
+  margin: 0 5px 0 13px;
+}
+.dot {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--wash);
+}
+
+/* 比赛控制台与计时读数 */
+#match {
+  --pair-gap: clamp(44px,4.8vw,80px);
+  --scale: min(1.2vw,1.8vh);
+  --stage-gap: clamp(16px,2.7vh,38px);
+  min-height: calc(100vh - var(--bar) - 1px);
+  min-height: calc(100svh - var(--bar) - 1px);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding-block: var(--stage-gap) max(14px,env(safe-area-inset-bottom));
+}
+.eventName { font-size: clamp(22px,calc(var(--scale,1.25vw) * 1.78),48px); font-weight: 600; line-height: 1.35 }
+.eventMeta {
+  font-size: clamp(13px,calc(var(--scale) * .94),24px);
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  margin-top: 6px;
+}
+.teams,.clockRow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--pair-gap) minmax(0,1fr);
+  width: 100%;
+}
+.teams { margin-top: var(--stage-gap) }
+.teams::after {
+  content: "VS";
+  color: var(--dim);
+  grid-area: 1/2;
+  place-self: center;
+  font-size: clamp(14px,var(--scale),28px);
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: .35em .9em;
+  padding: clamp(12px,1.7vh,28px) clamp(16px,2vw,32px);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background-color: var(--card);
+  transition: background-color .25s, border-color .25s;
+}
+.team + .team { grid-column: 3 }
+.team.active,.clockCard.selected {
+  border-color: color-mix(in srgb,var(--team) 64%,var(--line));
+  background-color: color-mix(in srgb,var(--team) 8%,var(--card));
+}
+.team .badge {
+  color: var(--team);
+  font-size: clamp(13px,calc(var(--scale) * .89),28px);
+  font-weight: 550;
+}
+.teamName { max-width: 100%; font-size: clamp(19px,calc(var(--scale) * 1.47),46px) }
+.stance {
+  color: var(--label);
+  font-size: clamp(14px,var(--scale),32px);
+  flex: 0 0 100%;
+  white-space: pre-wrap;
+}
+.clockArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--stage-gap) 0;
+}
+.speaking { display: flex; align-items: center; justify-content: center; gap: 15px }
+.speaker { font-size: clamp(24px,calc(var(--scale) * 2.1),66px) }
+.stateLine {
+  display: inline-flex;
+  align-items: center;
+  gap: .52em;
+  font-size: clamp(13px,calc(var(--scale) * .86),25px);
+  font-weight: 500;
+  flex-shrink: 0;
+  color: var(--accent);
+  background: color-mix(in srgb,currentColor 10%,transparent);
+  padding: .32em .85em;
+  border-radius: 2em;
+}
+.stateLine[data-state="已暂停"] { color: var(--amber) }
+.stateLine[data-state$="时间到"] { color: var(--urgent) }
+.stateLine::before {
+  content: "";
+  width: .46em;
+  height: .46em;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+.clockRow:not(:empty) { margin-top: clamp(6px,1.1vh,18px) }
+.clockCard {
+  display: grid;
+  grid-template-columns: 1fr min(53%,64vh) 1fr;
+  grid-template-rows: auto minmax(22px,1.45em);
+  row-gap: clamp(8px,1.35vh,22px);
+  align-items: center;
+  min-width: 0;
+  font-size: clamp(14px,var(--scale),28px);
+}
+.clockCard:not(.dual) { grid-column: 1/-1 }
+.clockCard .digits,.clockLabel { grid-column: 1/-1 }
+.clockCard .digits {
+  font-size: clamp(78px,min(16.5vw,22.8vh),380px);
+  color: var(--clock,var(--fg));
+  line-height: 1;
+}
+.track {
+  grid-column: 2;
+  height: clamp(4px,.55vh,10px);
+  border-radius: 10px;
+  background: var(--edge);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--clock,var(--accent));
+  border-radius: inherit;
+  transform-origin: left;
+}
+.warning {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 1em;
+  font-size: .95em;
+  color: var(--clock,var(--sub));
+  white-space: nowrap;
+  font-weight: 550;
+}
+.next { color: var(--sub); font-size: clamp(14px,calc(var(--scale) * .96),28px); margin-top: clamp(10px,1.7vh,30px) }
+.clockRow:has(.dual) { margin-top: clamp(12px,2vh,30px) }
+.clockCard.dual {
+  grid-template-columns: 1fr 58% 1fr;
+  grid-template-rows: auto auto minmax(22px,1.5em);
+  border-radius: 16px;
+  padding: clamp(11px,2vh,22px) 0;
+  border: 1px solid var(--line);
+  row-gap: clamp(4px,.75vh,16px);
+  transition: border-color .23s, background-color .23s;
+}
+.clockCard.dual + .dual { grid-column: 3 }
+.clockLabel { color: var(--sub); font-size: 1em }
+.dual.selected { border-color: var(--team) }
+.dual.selected .clockLabel { color: var(--team); font-weight: 600 }
+.dual .track i { background: var(--clock,var(--team)) }
+.dual .warning { margin-left: .7em; font-size: .86em }
+.clockCard.dual .digits { font-size: clamp(46px,min(11vw,15.5vh),260px) }
+.desk { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px }
+#actions button { min-height: 46px; padding-inline: 18px; font-size: 15px }
+#actions button.primary { min-width: 146px }
+#actions button:has(.icon path[d^="m10 6"]) { flex-direction: row-reverse }
+#actions button:nth-last-child(-n+2):not(:has(svg)) { color: var(--blue) }
+#actions button:last-child:not(:has(svg)) { color: var(--red) }
+.secondary {
+  margin-top: var(--stage-gap);
+  padding-top: clamp(10px,1.75vh,28px);
+  border-top: 1px solid var(--line);
+  gap: 4px clamp(2px,.55vw,12px);
+}
+.secondary .flat { font-size: 14px; padding-inline: clamp(9px,1.1vw,18px); min-height: 38px }
+.secondary .icon { color: var(--sub) }
+.secondary .flat:last-child { color: var(--urgent) }
+.secondary .flat:last-child:hover { background: color-mix(in srgb,var(--urgent) 10%,transparent) }
+.secondary .flat:nth-last-child(2) { color: var(--sub); margin-left: 12px; position: relative }
+.secondary .flat:nth-last-child(2)::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  height: 16px;
+  width: 1px;
+  background: var(--edge);
+}
+#match:has(.clockRow:empty) .speaker { font-size: clamp(32px,4vw,110px) }
+
+/* 全屏和独立投影窗口 */
+.immersive header.main,.immersive .secondary,.mirror header.main,.mirror .desk,.mirror .secondary { display: none }
+:is(.immersive,.mirror) #match {
+  --scale: min(1.6vw,2.52vh);
+  width: calc(100% - var(--gutter) * 2);
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 72px;
+}
+.mirror #match { padding-bottom: var(--stage-gap) }
+:is(.immersive,.mirror) .clockArea { flex: 0 1 auto }
+:is(.immersive,.mirror) .clockCard:not(.dual) .digits { font-size: min(23vw,31vh) }
+:is(.immersive,.mirror) .clockCard.dual .digits { font-size: min(13.3vw,21vh) }
+:is(.immersive,.mirror) .clockCard.dual .warning { font-size: clamp(12px,1.24vw,32px) }
+:is(.immersive,.mirror) .team { border-radius: clamp(14px,1.25vw,36px) }
+.immersive:not(.mirror) #actions {
+  position: fixed;
+  bottom: max(10px,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  padding: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px #0002;
+  z-index: 3;
+  transition: opacity .18s;
+}
+.immersive.idle #actions:not(:focus-within) { opacity: 0; pointer-events: none }
+.immersive.idle { cursor: none }
+.mirror #projectFull {
+  position: fixed;
+  bottom: max(12px,env(safe-area-inset-bottom));
+  right: 12px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.mirror #projectFull:hover,.mirror #projectFull:focus-visible { opacity: 1 }
+
+/* 结束画面 */
+.end {
+  min-height: calc(100svh - var(--bar) - 1px);
+  padding-block: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.end .mark { width: clamp(40px,4vw,100px); height: auto; margin-bottom: 24px }
+.end .eventName { max-width: 100%; font-size: clamp(18px,1.75vw,44px); color: var(--label) }
+.end h1 { margin: .2em 0 .12em; font-size: clamp(46px,6.1vw,140px); letter-spacing: .055em }
+.end p { font-size: clamp(18px,1.5vw,36px); color: var(--sub); letter-spacing: .12em }
+.end button { margin-top: clamp(34px,6vh,68px); min-height: 46px; padding-inline: 24px }
+:is(.mirror,.immersive) .end { min-height: 100svh }
+
+/* 快捷键、流程编辑、设置与确认对话框 */
+html:has(dialog[open]) { overflow: hidden }
+dialog {
+  width: min(570px,100vw - 32px);
+  max-height: min(88vh,940px);
+  max-height: min(90dvh,940px);
+  color: var(--fg);
+  background: var(--card);
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 25px 90px #0004,0 4px 20px #0001;
+  overscroll-behavior: contain;
+}
+dialog:has(.dialogActions),dialog:has(.keyRow) { width: min(460px,100vw - 32px) }
+dialog:has(.fieldtimes),dialog:has(.rulelist) { width: min(620px,100vw - 32px) }
+dialog::backdrop { background: var(--shade); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+.dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 18px 15px 25px;
+  background: var(--card);
+}
+.dialogHead .only { color: var(--sub) }
+.dialogHead .icon { width: 21px; height: 21px }
+.credit { display: none }
+dialog:has(.keyRow) .credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 14px 25px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 12px;
+}
+.credit a { color: inherit; text-decoration: none }
+.credit a:hover, .credit a:focus-visible { color: var(--accent); text-decoration: underline }
+.content {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  padding: 22px 25px 25px;
+  gap: 17px;
+}
+.content .tools { gap: 9px }
+.content .primary { min-height: 42px; padding-inline: 20px }
+.content .between.tools,.content .tools:has(input[type="color"]) {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.content .tools:has(input[type="color"]) { gap: 12px 18px; align-items: end; margin-top: 4px }
+.content .tools:has(input[type="color"]) + .tools { border-top: 1px solid var(--line); padding-top: 17px }
+.content .field:has([type=color]) { font-size: 13px; text-align: center }
+.content .two:has(.check) { gap: 17px 14px; margin: 3px 0 6px }
+.check { font-size: 14px; cursor: pointer }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer }
+input[type=range] + span { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums }
+input[type=color] {
+  width: 100%;
+  height: 40px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 4px;
+  cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
+input[type=color]::-webkit-color-swatch { border-radius: 5px; border: none }
+input[type=color]::-moz-color-swatch { border-radius: 5px; border: none }
+input[type=checkbox] {
+  appearance: none;
+  cursor: pointer;
+  border-radius: 20px;
+  background: var(--edge);
+  margin: 0;
+  width: 35px;
+  height: 21px;
+  flex: none;
+  transition: background-color .2s;
+}
+input[type=checkbox]::before {
+  content: "";
+  display: block;
+  background: white;
+  width: 15px;
+  height: 15px;
+  margin: 3px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform .22s var(--ease);
+}
+input[type=checkbox]:checked { background: var(--fill) }
+input[type=checkbox]:checked::before { transform: translateX(14px); background: var(--ink) }
+.content .tools:has(+ .field) button:nth-child(3) { color: var(--urgent) }
+.content .tools:has(+ .field) button:last-child { margin-left: auto }
+.small + .fieldtimes { margin-top: -9px }
+.fieldtimes input { font-variant-numeric: tabular-nums }
+.dialogActions { margin-top: 8px; justify-content: flex-end }
+.dialogActions button { min-width: 86px }
+.content p { line-height: 1.75 }
+.rulelist { margin: 0; padding-left: 1.7em; color: var(--label); line-height: 1.75 }
+.rulelist li { padding-left: 7px }
+.rulelist li + li { margin-top: 11px }
+.rulelist li::marker { color: var(--accent); font-variant-numeric: tabular-nums }
+.content:has(.keyRow) { gap: 0; padding-block: 8px 14px }
+.keyRow { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-size: 14px }
+.keyRow + .keyRow { border-top: 1px solid var(--line) }
+.key {
+  font: 13px/1.6 var(--mono);
+  color: var(--label);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  padding: 1px 9px;
+  border-radius: 6px;
+}
+.content:has(.overview) { gap: 5px; padding: 12px }
+.overview {
+  min-width: 0;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  padding: 11px 14px;
+  background: transparent;
+  border-color: transparent;
+}
+.overview small { flex-shrink: 0; font-size: 12px }
+.overview.current,.overview.current:enabled:hover { background: var(--wash); border-color: var(--highlight); color: var(--accent) }
+.overview.current small { color: inherit }
+#notice {
+  position: fixed;
+  bottom: max(28px,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  color: var(--bg);
+  background: var(--fg);
+  z-index: 8;
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 12px;
+  box-shadow: 0 6px 32px #0002;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 尺寸适配 */
+@media (min-width: 1600px) {
+  #match,body:has(#match:not([hidden])) .bar { width: min(88vw,2480px) }
+  :is(.immersive,.mirror) #match { width: calc(100% - 2 * var(--gutter)) }
+  #actions button { min-height: 50px; font-size: 16px; padding-inline: 22px }
+  .secondary .flat { font-size: 15px }
+  #actions .icon { width: 20px; height: 20px }
+}
+@media (max-width: 1080px) {
+  :root { --gutter: 3.3vw }
+  #actions { gap: 7px }
+  #actions button { padding-inline: 13px; min-width: 0; min-height: 44px; font-size: 14px }
+  .secondary .flat { font-size: 13px; padding-inline: 8px }
+}
+@media (max-width: 920px) {
+  #match { --pair-gap: 36px; --stage-gap: clamp(16px,2.4vh,24px) }
+  .team { padding-inline: 12px }
+  .teams::after { font-size: 12px }
+  .secondary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px }
+  .secondary .flat:nth-last-child(2) { margin: 0 }
+  .secondary .flat:nth-last-child(2)::before { display: none }
+  .clockCard.dual { grid-template-columns: 1fr 49% 1fr }
+  .dual .warning { font-size: 12px; margin-left: 4px }
+  #actions button { padding-inline: 10px; gap: 6px }
+}
+@media (max-width: 880px) {
+  :root { --bar: 64px; --gutter: clamp(18px,4vw,32px) }
+  #actions:has(button:nth-child(7)) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) }
+  #actions:has(button:nth-child(7)) button:nth-child(5) { grid-column: span 2 }
+}
+@media (max-width: 740px) {
+  :root { --bar: 60px; --gutter: 16px; --radius: 15px }
+  .brand { gap: 8px }
+  .mark { width: 29px; height: 29px }
+  .brand span { font-size: 20px }
+  .brand small,.shortcut span { display: none }
+  .utilities { gap: 2px }
+  .utilities .shortcut { width: 38px; padding: 0 }
+  .online { font-size: 12px; gap: 7px }
+  .online::after { margin-inline: 6px }
+  .dot { width: 6px; height: 6px }
+  .field { --input-h: 44px }
+  label.field { gap: 6px; font-size: 13px }
+  input:not([type=checkbox],[type=color],[type=range]),textarea,select {
+    font-size: 16px;
+    padding: 9px 11px;
+    border-radius: 9px;
+  }
+  input::placeholder,textarea::placeholder { font-size: 14px }
+  select { padding-right: 32px }
+  h2 { font-size: 17px }
+  .clockCard.dual {
+    grid-template-columns: 1fr 78% 1fr;
+    grid-template-rows: auto auto 9px auto;
+    row-gap: 6px;
+    padding: 14px 0 7px;
+  }
+  .dual .warning { grid-column: 1/-1; margin: 0; justify-self: center; min-height: 1.5em }
+  .clockCard.dual .digits { font-size: min(13vw,16vh) }
+  .dual .clockLabel { font-size: 13px }
+  .eventMeta { font-size: 12px; line-height: 1.65 }
+  .team { padding: 12px 9px; gap: 4px 8px }
+  .stance { font-size: 13px }
+  .clockCard:not(.dual) .digits { font-size: min(23vw,23vh) }
+  .immersive:not(.mirror) #match { padding-bottom: 126px }
+  #actions button { padding-inline: 9px }
+}
+@media (max-width: 600px) {
+  #match { --pair-gap: 10px; --stage-gap: 17px }
+  .teams::after { display: none }
+  .team { border-radius: 12px }
+  .team .badge { font-size: 12px }
+  .teamName { font-size: 17px; flex: 0 0 100% }
+  .eventName { font-size: 20px }
+  .eventMeta { margin-top: 5px; word-break: keep-all }
+  .speaking { gap: 9px }
+  .speaker { font-size: clamp(19px,4.9vw,24px) }
+  .stateLine { font-size: 12px; padding-inline: .65em }
+  .next { margin-top: 7px; font-size: 13px }
+  .clockCard { grid-template-columns: 1fr 52% 1fr }
+  .warning { margin-left: 7px; font-size: 12px }
+  #actions,#actions:has(button:nth-child(7)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+  #actions:has(button:nth-child(7)) button:nth-child(5) { grid-column: auto }
+  #actions:has(button:nth-child(7)) button:nth-child(3) { grid-column: 1/-1 }
+  .immersive:not(.mirror) #actions { width: calc(100% - 20px); max-width: 390px; gap: 6px }
+  .immersive:not(.mirror) #actions button:last-child:nth-child(odd) { grid-column: 1/-1 }
+  .immersive:not(.mirror) #match { padding-bottom: 179px }
+  .secondary { gap: 4px 0 }
+  .secondary .flat { min-height: 42px; padding-inline: 0; font-size: clamp(11px,3.2vw,14px) }
+  .secondary .icon { display: none }
+  dialog { border-radius: 16px }
+  .dialogHead { padding: 10px 10px 10px 17px }
+  .content { gap: 15px; padding: 16px 17px 18px }
+  .content .two:not(.fieldtimes) { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .content .tools { gap: 7px }
+  .content .tools:not(.dialogActions):not(.between) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .content .tools:not(.between):not(.dialogActions):has(>button:nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .content .tools:has(+ .field) button:last-child { margin-left: 0 }
+  .content .tools:not(.between):not(.dialogActions):has(+ .field) { grid-template-columns: repeat(3,minmax(0,1fr)) 1.25fr }
+  .content .tools:has(+ .field) button { gap: 3px; padding-inline: 3px }
+  .content .tools:has(+ .field) .icon { width: 16px; height: 16px }
+  .content .between.tools { padding-top: 13px }
+  .content .between.tools button { padding-inline: 14px }
+  .content .tools button { font-size: 13px; padding: 7px 8px }
+  .content .tools:has(input[type=color]) { gap: 10px; padding-top: 14px }
+  .content .field:has([type=color]) { text-align: left }
+  .content .check { font-size: 14px; justify-content: space-between; flex-direction: row-reverse }
+  .rulelist { font-size: 14px }
+  .fieldtimes { gap: 10px }
+  .keyRow { font-size: 13px }
+  .key { font-size: 12px }
+  .content:has(.overview) { padding: 8px }
+  .overview { padding-inline: 9px }
+}
+@media (max-width: 440px) {
+  .content .tools:not(.between) button { padding-inline: 5px }
+}
+@media (max-width: 380px) {
+  .content .tools:has(+ .field) .icon { display: none }
+}
+@media (max-width: 360px) {
+  :root { --gutter: 12px }
+  .content .tools button { font-size: 12px }
+  .content .tools,.content .two { gap: 5px }
+  .warning { font-size: 11px; margin-left: 4px }
+  .clockLabel { letter-spacing: -.025em }
+  #match { --pair-gap: 8px }
+  .speaker { font-size: 18px }
+}
+@media (max-height: 800px) and (min-width: 881px) {
+  :root { --bar: 60px }
+}
+@media (max-height: 800px) {
+  dialog { --input-h: 40px; max-height: calc(100dvh - 36px) }
+  .dialogHead { padding-block: 10px }
+  .content { padding-block: 16px 18px; gap: 13px }
+  .content .field { gap: 5px }
+  .content .between.tools { padding-top: 13px }
+  .content .stack { gap: 13px }
+}
+@media (max-height: 680px) and (min-width: 741px) {
+  :root { --bar: 52px }
+  #match { --stage-gap: 12px }
+  .team { padding-block: 10px }
+  .secondary { padding-top: 7px }
+  .clockCard:not(.dual) .digits { font-size: 21vh }
+}
+@media (max-height: 700px), (max-width: 600px) {
+  .content > :is(.between.tools,.dialogActions),.content > form > .primary {
+    position: sticky;
+    bottom: -1px;
+    padding-block: 10px;
+    background: var(--card);
+    box-shadow: 0 8px 0 var(--card);
+    z-index: 1;
+  }
+  .content > form > .primary { background: var(--fill) }
+  .content:has(> .between.tools),.content:has(> form) { padding-bottom: 10px; gap: 12px }
+}
+
+@media (min-width:881px) and (min-height:681px) and (max-height:716px) {
+}
+/* 手机横屏优先保证读数和进度条完整可见。 */
+@media (orientation:landscape) and (max-height:540px) {
+  :root { --bar: 44px; --gutter: max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) }
+  .brand span { font-size: 18px }
+  .mark { width: 27px; height: 27px }
+  #match { --stage-gap: clamp(5px,1.8vh,9px); --pair-gap: 16px }
+  .teams::after { display: none }
+  .eventName { font-size: clamp(16px,4.5vh,22px) }
+  .eventMeta { font-size: 12px; margin-top: 0; line-height: 1.35 }
+  .speaking { gap: 10px }
+  .speaker { font-size: clamp(17px,5.2vh,24px) }
+  .stateLine { font-size: 12px; padding: 2px 9px }
+  .team { gap: 2px 10px; padding: 1.35vh 10px; border-radius: 10px }
+  .team .badge,.clockCard .clockLabel { font-size: 12px; line-height: 1.3 }
+  .teamName { font-size: clamp(15px,4.5vh,21px); flex: 0 1 auto }
+  .stance { font-size: clamp(12px,3.25vh,16px); line-height: 1.25 }
+  .clockArea .clockRow:not(:empty) { margin-top: 1.3vh }
+  .clockCard,.clockCard.dual { grid-template-columns: 1fr 55% 1fr; row-gap: 2px; grid-template-rows: auto 16px }
+  .clockCard.dual { padding: 4px 0 2px; border-radius: 11px; grid-template-rows: auto auto 16px }
+  .clockCard .warning,.clockCard.dual .warning {
+    grid-column: 3; margin-left: 4px; min-height: 0; justify-self: start; font-size: 11px;
+  }
+  .clockCard:not(.dual) .digits { font-size: min(21vh,15vw) }
+  .clockCard.dual .digits { font-size: min(14.5vh,10vw) }
+  .next { font-size: 12px; margin-top: 1vh }
+  #actions,#actions:has(button:nth-child(7)) { display: flex; gap: 5px }
+  #actions button,#actions button.primary {
+    font-size: 13px;
+    padding: 5px 10px;
+    min-height: 38px;
+    min-width: 0;
+    gap: 4px;
+  }
+  #actions .icon { width: 16px; height: 16px }
+  .secondary { margin-top: 12px }
+  .immersive:not(.mirror) #match { padding-bottom: max(61px,calc(52px + env(safe-area-inset-bottom))) }
+  .immersive:not(.mirror) #actions { width: max-content; max-width: 96%; bottom: max(5px,env(safe-area-inset-bottom)); padding: 5px }
+  .immersive:not(.mirror) .clockCard:not(.dual) .digits { font-size: 25vh }
+  .immersive:not(.mirror) .clockCard.dual .digits { font-size: 17vh }
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:740px) {
+  #actions button,#actions button.primary { padding-inline: 7px; font-size: 12px }
+  #actions button:not(.primary) .icon { display: none }
+  .clockCard.dual { grid-template-columns: 1fr 45% 1fr }
+}
+
+/* 过渡仅用于界面反馈，不参与倒计时或投影同步。 */
+@keyframes reveal { from { opacity: .55; transform: translateY(6px) } }
+@keyframes opening { from { opacity: 0; transform: translateY(6px) scale(.989) } }
+@keyframes fade { from { opacity: 0 } }
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] { animation: opening .2s var(--ease) }
+  dialog[open]::backdrop,#notice,.end { animation: fade .18s ease-out }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition: none !important; animation: none !important }
+}
+
+/* 配置、赛场及弹窗共用同一组颜色和尺寸。 */
+:root {
+  --bg:#101113; --card:#191b1e; --field:#131518; --button:#202328; --hover:#2b2e34;
+  --line:#2d3035; --edge:#363a40; --fg:#f4f5f7; --label:#d4d7dd; --sub:#a2a8b3; --dim:#9198a3;
+  --accent:#b3cdf6; --fill:#b7d2fb; --ink:#132237;
+  --wash:color-mix(in srgb,var(--accent) 9%,transparent); --highlight:transparent;
+  --shadow:0 3px 16px rgb(0 0 0 / 7%); --bar:clamp(62px,8vh,78px);
+  --radius:18px; --control:9px; --shade:#0305079c;
+}
+:root.light {
+  --bg:#f3f5f7; --card:#fff; --field:#fcfdfe; --button:#fff; --hover:#f0f3f6;
+  --line:#e3e6eb; --edge:#d4d9e0; --fg:#191d24; --label:#353c47; --sub:#5f6876; --dim:#6b7482;
+  --accent:#305b93; --fill:#2b4f7e; --ink:#fff;
+  --shadow:0 3px 14px rgb(31 45 70 / 3%); --shade:#15233957;
+}
+html, .workspace, .team, dialog, .clockCard.dual {transition:background-color .18s,border-color .18s,color .18s}
+button { border-radius:var(--control) }
+button.primary,button.primary:enabled:hover {box-shadow:none}
+input:not([type=checkbox],[type=color],[type=range]),textarea,select {border-radius:var(--control)}
+.main {border-color:var(--line-soft)}
+body:has(#setup:not([hidden])) .main .bar,#setup {width:min(1152px,100% - 2 * var(--gutter))}
+.brand {gap:10px}
+.brand .mark {width:32px;height:30px}
+.brand span {font-size:21px;font-weight:600;letter-spacing:.07em}
+.brand small {font-size:13px;letter-spacing:.012em;line-height:15px;font-weight:450}
+.online .dot {width:6px;height:6px;box-shadow:none;background:var(--sub)}
+.online::after {margin-inline:12px 5px}
+.utilities .flat {padding-inline:12px;font-weight:450;color:var(--label)}
+.utilities .icon {width:18px;height:18px}
+.utilities .themeSwitch {margin-right:-8px;padding:0}
+body:has(#match:not([hidden])) .ruleBtn {display:none}
+
+/* 两列共用行高，较长的队名或自定义赛程可以自然撑开。 */
+#setup {
+  --pad:clamp(26px,2.7vw,40px);
+  --block:clamp(24px,3.55vh,36px);
+  --section-gap:clamp(16px,2.25vh,24px);
+  --field-gap:clamp(14px,2vh,21px);
+  --label-gap:8px;
+  --input-h:clamp(43px,5.1vh,49px);
+  min-height:calc(100svh - var(--bar) - 1px);
+  padding-block:clamp(16px,3vh,32px);
+  display:grid;
+  align-content:center;
+  grid-template-columns:minmax(0,1fr);
+}
+.workspace {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow);
+  display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:auto auto;
+}
+#config, .stage-column {
+  display:grid; grid-row:1/3; grid-template-rows:auto 1fr; grid-template-rows:subgrid;
+  min-width:0;
+}
+.stage-column {border-left:1px solid var(--line)}
+.workspace section {min-width:0;padding:var(--block) var(--pad)}
+.workspace :is(.participants,.flowCard) {
+  position:relative; padding-top:calc(var(--block) - 4px);
+}
+.workspace :is(.participants,.flowCard)::before {
+  content:"";position:absolute;top:0;inset-inline:var(--pad);height:1px;background:var(--line);
+}
+.workspace h1,.workspace h2 {font-size:18px;line-height:1.35;letter-spacing:.015em;font-weight:570}
+.intro,.cap,.participants>.heading,.summaryHead {min-height:30px;gap:10px}
+.intro,.participants>.heading,.summaryHead {margin-bottom:var(--section-gap)}
+.intro,.summaryHead {margin-inline-end:-9px}
+.intro h1 {font-size:20px;font-weight:600}
+.settingsBtn.flat,.linkbtn.flat {
+  min-height:34px; margin:-2px 0; padding:4px 8px; gap:7px;
+  font-size:13px; font-weight:450; color:var(--sub); border-radius:7px;
+}
+:is(.settingsBtn,.linkbtn) .icon {width:16px;height:16px}
+.names {grid-template-columns:1fr;gap:var(--field-gap)}
+#setup label.field {font-size:14px;gap:var(--label-gap)}
+#config .optional {font-size:12px;color:var(--dim);margin-left:4px}
+#config .field input,#config .field textarea {padding-inline:13px;font-size:15px}
+#config .field :is(input,textarea)::placeholder {font-size:14px}
+.participants,.eventFields {display:flex;flex-direction:column}
+.eventFields .names {align-content:start;gap:calc(var(--field-gap) + 6px)}
+.eventFields .intro {margin-bottom:calc(var(--section-gap) + 7px)}
+.workspace .eventFields {padding-bottom:calc(var(--block) + 4px)}
+#sideFields {gap:clamp(14px,1.34vw,20px)}
+.side {min-width:0}
+.sideHead {display:none}
+.side .field + .field {margin-top:var(--field-gap)}
+.side.a,#pvA {--marker:var(--blue)}
+.side.b,#pvB {--marker:var(--red)}
+.teamLabel {display:inline-flex;align-items:center;gap:8px}
+.teamLabel::before,.badge::before {content:"";background:var(--marker,currentColor);width:7px;height:7px;border-radius:100%;flex:none}
+#config textarea {height:clamp(86px,10.5vh,111px);line-height:1.6}
+.formActions {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:auto;padding-top:clamp(21px,3.1vh,32px);
+}
+.formNote {display:flex;align-items:center;gap:6px;color:var(--sub);font-size:12px}
+.formNote .icon {width:14px;height:14px}
+.peeking .formNote .icon {display:none}
+.enter {min-width:154px;min-height:var(--input-h);gap:12px;font-size:15px}
+.enter .icon {transition:transform .2s var(--ease)}
+@media(hover:hover) { .enter:hover .icon {transform:translateX(3px)} }
+
+/* 预览底纹默认静止，只在预览区内跟随指针。 */
+.previewBox {position:relative;isolation:isolate;display:flex;flex-direction:column;cursor:default}
+
+.preview-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: #a6c6ee;
+  opacity: .17;
+  mask-image: linear-gradient(transparent 10%, #000 51%, #000 68%, transparent 98%),
+              linear-gradient(90deg, #000, #0002 43%, #0002 57%, #000);
+  mask-composite: intersect;
+}
+.light .preview-light { color: #466e9a; opacity: .09 }
+.preview-light::before, .preview-light::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(ellipse 95% 118% at -26% -41%,
+      transparent 82%, currentColor 87%, transparent 99%);
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: transform .65s var(--ease);
+}
+.preview-light::after {
+  background: radial-gradient(ellipse 120% 135% at 35% -48%,
+      transparent 78%, currentColor 88%, transparent 93%,
+      transparent 96%, color-mix(in srgb, currentColor 45%, transparent) 98%, transparent);
+  transform: translate(calc(-1 * var(--dx, 0px)), calc(-1 * var(--dy, 0px)));
+}
+.cap {margin-inline-end:-8px}
+.paging {display:flex;align-items:center;gap:3px;margin:-2px 0}
+.paging button.flat {width:32px;height:32px;min-height:0;padding:0;border-radius:7px}
+.paging .icon {width:17px;height:17px}
+#peekIndex {font-size:13px;letter-spacing:.045em;font-variant-numeric:tabular-nums;color:var(--label);white-space:pre}
+.preview {
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding-top:12px;
+}
+.previewName,.previewStage,.eventName,.eventMeta,.teamName,.stance,.speaker,.next,.clockCard,dialog,.phase {
+  overflow-wrap:anywhere;
+}
+.previewName {max-width:100%;font-size:15px;letter-spacing:.02em;line-height:1.45;color:var(--sub)}
+.previewStage {max-width:100%;font-size:17px;letter-spacing:.02em;font-weight:500}
+.digits {
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum","lnum","case";
+  font-weight:500;font-optical-sizing:none;letter-spacing:-.014em;line-height:1.08;
+  padding-right:.014em;white-space:nowrap;
+}
+.previewClock {
+  font-size:clamp(76px,min(8.15vw,11.6vh),122px);font-weight:475;
+  line-height:1;letter-spacing:-.03em;padding:0;margin:3px 0 4px;
+}
+#reels,.enhanced :is(#pvClock,#pvStage) {display:none}
+.enhanced #reels {display:flex;justify-content:center;align-items:center;height:1.06em;letter-spacing:0}
+#reels>span {display:inline-block;height:100%;position:relative;overflow:hidden;overflow:clip;line-height:1.06;margin:0 -.014em}
+#reels>.wheel {width:1ch}
+#reels>.punctuation {padding-inline:.015em}
+#reels>span>span {display:block}
+#reels>.wheel>span {position:absolute;inset:0}
+.previewSides {
+  display:flex;align-items:center;justify-content:center;gap:18px;width:100%;
+  margin-top:clamp(10px,1.3vh,14px);font-size:14px;
+}
+.previewSides .badge {display:inline-flex;flex:0 1 auto;max-width:42%;gap:8px;overflow-wrap:anywhere;color:var(--label)!important}
+.previewSides i {font-size:11px;font-weight:550;letter-spacing:.04em;font-style:normal;color:var(--dim)}
+
+/* 公用的选中底色跟随焦点移动，序号标记当前预览。 */
+.flowCard {display:flex;flex-direction:column}
+.summaryHead .heading {flex-wrap:wrap;gap:3px 14px}
+.summaryHead h2 {white-space:nowrap}
+#expandFlow {display:none}
+.stats {display:flex;align-items:center;color:var(--sub);font-size:13px;white-space:nowrap}
+.stats strong {font-weight:450;font-variant-numeric:tabular-nums}
+.stats>div+div::before {content:"·";margin:0 7px}
+.tray {display:grid;flex:1;grid-template-columns:minmax(0,1fr)}
+.phases {
+  --y:0px;--h:45px;
+  display:grid;grid-auto-rows:auto;gap:4px;
+  min-width:0;isolation:isolate;position:relative;
+}
+@media(min-width:741px) {
+  .phases:not(:has(.phase:nth-child(5))) {align-content:start}
+  .phases:not(:has(.phase:nth-child(5))) .phase {min-height:clamp(43px,6vh,58px)}
+}
+.phases::before {
+  content:"";position:absolute;top:0;left:0;right:0;z-index:-1;border-radius:var(--control);
+  height:var(--h);transform:translateY(var(--y));background:var(--wash);
+  transition:transform .24s var(--ease),height .2s var(--ease);
+}
+.phases.instant::before {transition:none}
+.phase {
+  display:flex;align-items:center;min-width:0;min-height:40px;
+  padding:6px 16px;border-radius:var(--control);gap:18px;
+  color:var(--label);font-size:15px;cursor:pointer;transition:color .18s;
+}
+.phase .num {flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:450;letter-spacing:.025em}
+.phase small {font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
+.phase:is(:hover,[aria-pressed=true]) {color:var(--fg)}
+.phase[aria-pressed=true] {font-weight:550}
+.phase[aria-pressed=true] .num {color:var(--accent);font-weight:600}
+.phase[aria-pressed=true] small {color:var(--label);font-weight:450}
+
+/* 赛场的颜色只表示当前发言方和时间状态。 */
+#match .badge {display:inline-flex;gap:7px}
+#match .team,#match .dual {border-radius:13px}
+#match .team.active,#match .dual.selected {
+  border-color:color-mix(in srgb,var(--team) 61%,var(--line));
+  background:color-mix(in srgb,var(--team) 6%,var(--card));
+}
+#match .dual:not(.selected) {background:var(--card)}
+#match .track {background:var(--edge)}
+#match .track i {border-radius:inherit}
+#match .clockLabel {transition:color .2s}
+#match .stateLine[data-state="准备开始"] {color:var(--label);background:var(--line-soft)}
+#match .stateLine[data-state="计时中"] {color:var(--accent)}
+
+/* 在较矮的电脑屏幕上优先让录入、预览和提交完整可见。 */
+@media (min-width:741px) and (max-height:815px) {
+  :root {--bar:60px}
+  #setup {--input-h:42px;--block:clamp(18px,calc(6vh - 21px),26px);--section-gap:15px;--field-gap:14px;--label-gap:6px;padding-block:16px}
+  .preview {padding-top:8px}
+  .previewName {font-size:14px}
+  .previewClock {font-size:clamp(70px,min(8vw,11.25vh),92px)}
+  .previewStage {font-size:16px}
+  .previewSides {margin-top:9px;font-size:13px}
+  #config textarea {height:clamp(76px,11vh,88px);min-height:74px}
+  .formActions {padding-top:19px}
+  .phase {min-height:37px}
+}
+@media(min-width:741px) and (max-width:1080px) {
+  :root {--gutter:3.2vw}
+  #setup {--pad:2.6vw}
+  #sideFields {gap:12px}
+  #config .field input,#config .field textarea {padding-inline:10px}
+  #config .side .field :is(input,textarea)::placeholder {font-size:13px}
+  .summaryHead .heading {column-gap:9px}
+  .summaryHead .stats {font-size:12px}
+  .stats>div+div::before {margin-inline:4px}
+  .enter {min-width:137px}
+  .phase {gap:14px;padding-inline:13px}
+}
+@media(min-width:741px) and (max-width:880px) {
+  #setup {--pad:20px;--block:23px;--field-gap:15px;--input-h:44px}
+  .workspace {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .stage-column .summaryHead .heading {gap:4px 8px}
+  .summaryHead .stats {font-size:11px}
+  .workspace h2 {font-size:16px}
+  .workspace h1 {font-size:18px}
+  .summaryHead {gap:4px}
+  .settingsBtn.flat,.linkbtn.flat {font-size:12px;gap:4px}
+  #setup label.field,.phase {font-size:14px}
+  .formNote {font-size:11.5px}
+  .enter {min-width:122px;gap:8px}
+  .previewName,.previewSides {font-size:13px}
+  .previewClock {font-size:75px}
+  .previewStage {font-size:15px}
+  .phase {min-height:37px;padding-inline:10px;gap:13px}
+  .phase small {font-size:12px}
+}
+@media(min-width:741px) and (max-height:665px) {
+  :root {--bar:50px}
+  #setup {--block:16px;--section-gap:10px;--field-gap:11px;--label-gap:5px;--input-h:40px;padding-block:12px}
+  #config textarea {min-height:64px;height:64px}
+  .previewClock {font-size:68px}
+  .formActions {padding-top:15px}
+  .phase {min-height:32px}
+}
+
+/* 手机先看预览，在同一面板内展开赛程。 */
+@media(max-width:740px) {
+  :root {--radius:15px;--bar:56px;--gutter:clamp(12px,3.6vw,20px)}
+  .brand {gap:7px}
+  .brand .mark {width:27px;height:26px}
+  .brand span {font-size:19px}
+  .utilities {gap:1px}
+  .utilities .ruleBtn span {display:none}
+  .online {gap:6px}
+  .online::after {margin-inline:4px 5px}
+  .utilities button.flat {padding:0;width:35px;min-height:37px}
+  .utilities button.themeSwitch {margin-right:-7px}
+  body:has(#setup:not([hidden])) .main .bar,#setup {width:min(600px,100% - 2 * var(--gutter))}
+  #setup {
+    --block:19px;--pad:clamp(16px,4.8vw,26px);--field-gap:14px;--section-gap:13px;--label-gap:6px;
+    padding-block:12px max(12px,env(safe-area-inset-bottom));min-height:0;
+  }
+  .workspace {display:flex;flex-direction:column;reading-flow:flex-visual}
+  #config,.stage-column {display:block}
+  .stage-column {order:-1;border-left:0;border-bottom:1px solid var(--line)}
+  .workspace h1,.workspace h2 {font-size:16px}
+  .workspace .previewBox {padding-block:13px 17px}
+  .preview {padding-top:11px}
+  .paging {gap:1px}
+  #peekIndex {font-size:12px}
+  .previewName {font-size:13px}
+  .previewClock {font-size:clamp(65px,18vw,87px);margin-block:3px}
+  .previewStage {font-size:15px}
+  .previewSides {font-size:13px;gap:14px;margin-top:9px}
+  .previewSides .badge,.teamLabel {gap:6px}
+  .workspace .flowCard {padding-block:8px}
+  .summaryHead {margin-bottom:0;gap:5px}
+  .summaryHead .heading {gap:2px 7px}
+  .summaryHead h2>span {display:none}
+  #expandFlow {display:inline-flex;min-height:34px;gap:2px;font-size:14px;color:var(--fg);padding:3px 0;font-weight:560}
+  #expandFlow .icon {width:15px;height:15px;transition:transform .2s}
+  #expandFlow[aria-expanded=true] .icon {transform:rotate(180deg)}
+  .stats {font-size:12px}
+  .stats>div+div::before {margin-inline:4px}
+  .settingsBtn.flat,.linkbtn.flat {gap:5px;font-size:12px}
+  :is(.settingsBtn,.linkbtn) .icon {width:15px;height:15px}
+  .tray {grid-template-rows:0fr;transition:grid-template-rows .24s var(--ease),padding .24s var(--ease)}
+  .tray #phases {min-height:0;overflow:hidden;visibility:hidden}
+  .expanded .tray {grid-template-rows:1fr;padding:6px 0 4px}
+  .expanded .tray #phases {visibility:visible}
+  .phase {font-size:14px;min-height:42px;gap:14px;padding-inline:11px}
+  .phase:focus-visible {outline-offset:-2px}
+  .phase small {font-size:12px}
+  .workspace .eventFields {padding-bottom:var(--block)}
+  .eventFields .intro {margin-bottom:var(--section-gap)}
+  .eventFields .names {gap:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  #sideFields {gap:12px}
+  #setup label.field {font-size:13px}
+  #config .field input,#config .field textarea {font-size:16px;padding-inline:10px}
+  #config .field :is(input,textarea)::placeholder {font-size:13px}
+  #config textarea {height:86px}
+  .formActions {gap:9px;padding-top:19px}
+  .formNote {font-size:11.5px;gap:4px}
+  .formNote .icon {width:13px;height:13px}
+  .enter {min-width:130px;min-height:44px;gap:9px;font-size:14px}
+}
+@media(max-width:374px) {
+  #setup {--pad:14px}
+  .online {font-size:11px}
+  .eventFields .names {grid-template-columns:minmax(0,1fr)}
+  .summaryHead .stats {font-size:11px}
+  .summaryHead .heading {column-gap:4px}
+  .formNote .icon,.linkbtn.flat .icon {display:none}
+  .enter {min-width:115px;padding-inline:12px}
+  #sideFields {gap:9px}
+  #config .side .field :is(input,textarea) {padding-inline:8px}
+  #config .side .field :is(input,textarea)::placeholder {font-size:12px}
+  .formNote {font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px) {
+  :root {--bar:44px;--gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .brand span {font-size:18px}
+  .brand .mark {width:26px;height:25px}
+}

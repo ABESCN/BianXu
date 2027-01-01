@@ -1,0 +1,3012 @@
+<!doctype html>
+<!-- 辩序 · BianXu | Copyright 2026-2027 ABESCN | Apache-2.0
+     https://github.com/ABESCN/BianXu -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="author" content="ABESCN">
+  <meta name="description" content="辩序，面向大学生辩论赛的离线计时器。支持自由辩论双计时、赛制编辑、提示音和独立投影窗口。">
+  <title>辩序 · 离线辩论计时器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 36%27 fill=%27%23a6c5f1%27%3E%3Cpath d=%27M2 15C2 7.8 7.8 2 15 2h12L16.8 19.9C14.3 24.3 10.9 26 6.4 26H2zM38 21c0 7.2-5.8 13-13 13H13l10.2-17.9C25.7 11.7 29.1 10 33.6 10H38z%27/%3E%3C/svg%3E">
+  <style>
+/* Copyright 2026-2027 ABESCN · Apache-2.0 · https://github.com/ABESCN/BianXu */
+
+/* 辩序 / 主题与基础控件 */
+:root {
+  color-scheme: dark;
+  --blue: #94b9e4;
+  --red: #e9aaa7;
+  --amber: #ffca68;
+  --urgent: #ff8b84;
+  --gutter: clamp(24px,5vw,80px);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(.22,.8,.28,1);
+  --line-soft: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+:root.light {
+  color-scheme: light;
+  --amber: #9c5a02;
+  --urgent: #b52c26;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font: 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,p { margin: 0 }
+h1,h2,h3 { line-height: 1.35; font-weight: 600 }
+h2 { font-size: 18px; letter-spacing: .01em }
+::selection { color: var(--ink); background: var(--fill) }
+.muted { color: var(--sub) }
+.small { font-size: 13px }
+.error { color: var(--urgent); font-size: 14px }
+.wrap {
+  width: min(1184px,100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.row,.between,.tools,.bar,.brand,.heading,.online,.live,.badge,.sideHead,.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.between,.bar { justify-content: space-between }
+.tools { flex-wrap: wrap }
+.stack { display: grid; gap: 16px; min-width: 0 }
+.two,.names { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px }
+.icon {
+  width: 18px; height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+button,input,textarea,select { font: inherit; color: inherit; margin: 0 }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 15px;
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--button);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s, border-color .18s, color .18s, box-shadow .2s, transform .18s var(--ease);
+}
+button.flat { border-color: transparent; background: transparent; color: var(--label) }
+button.only { width: 38px; min-height: 38px; padding: 0 }
+button.primary {
+  background: var(--fill);
+  color: var(--ink);
+  font-weight: 600;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 4px #0000000a;
+}
+button:disabled { opacity: .42; cursor: default }
+@media (hover:hover) {
+  button:enabled:hover {
+    background: var(--hover);
+    border-color: color-mix(in srgb,var(--fg) 30%,var(--line));
+  }
+  .flat:enabled:hover { color: var(--fg); background: var(--line-soft); border-color: transparent }
+  .primary:enabled:hover {
+    color: var(--ink);
+    background: color-mix(in srgb,var(--fill) 89%,white);
+    border-color: transparent;
+    box-shadow: 0 3px 20px var(--highlight);
+  }
+  .light .primary:enabled:hover { background: color-mix(in srgb,var(--fill) 90%,black) }
+}
+button:enabled:active { transform: scale(.975); transition-duration: .08s }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+label.field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--label);
+  line-height: 1.45;
+}
+input:not([type=checkbox],[type=color],[type=range]),textarea,select {
+  width: 100%;
+  min-width: 0;
+  height: var(--input-h,44px);
+  appearance: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+  caret-color: var(--accent);
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: var(--field);
+  transition: border-color .18s, box-shadow .18s, background-color .18s;
+}
+input::placeholder,textarea::placeholder { color: var(--dim); opacity: 1 }
+textarea { min-height: 78px; resize: vertical }
+select {
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23838992' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+select:disabled { opacity: .7; cursor: default }
+.field :is(input:not([type=color],[type=range]),textarea,select):enabled:hover {
+  border-color: color-mix(in srgb,var(--edge) 68%,var(--sub));
+}
+.field :is(input:not([type=color],[type=range]),textarea,select):enabled:focus {
+  outline: none;
+  border-color: var(--team,var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--team,var(--accent)) 12%,transparent);
+}
+.field :is(input,textarea):user-invalid:not(:focus) { border-color: var(--urgent) }
+
+/* 顶栏 */
+.main { border-bottom: 1px solid var(--line) }
+.bar { min-height: var(--bar) }
+.brand { gap: 11px; white-space: nowrap }
+.mark { width: 34px; height: 34px; color: var(--accent) }
+.brand span { font-size: 22px; font-weight: 650; letter-spacing: .08em }
+.brand small {
+  border-left: 1px solid var(--edge);
+  padding-left: 16px;
+  margin-left: 4px;
+  color: var(--sub);
+  font: 550 11px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing: .16em;
+}
+.utilities { gap: 5px }
+.utilities button { color: var(--sub); min-height: 38px; font-size: 13px }
+.utilities .icon { width: 20px; height: 20px }
+.utilities .shortcut { padding-inline: 11px }
+.shortcut svg:last-child,.themeSwitch .moon,.light .themeSwitch svg:last-child { display: none }
+.light .themeSwitch .moon { display: block }
+.themeSwitch { margin-right: -8px }
+.themeSwitch .icon { transition: transform .38s var(--ease) }
+.themeSwitch:hover .icon { transform: rotate(26deg) }
+.online,.live { color: var(--sub); font-size: 13px; gap: 9px; white-space: nowrap }
+.online::after {
+  content: "";
+  height: 16px;
+  width: 1px;
+  background: var(--edge);
+  margin: 0 5px 0 13px;
+}
+.dot {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--wash);
+}
+
+/* 比赛控制台与计时读数 */
+#match {
+  --pair-gap: clamp(44px,4.8vw,80px);
+  --scale: min(1.2vw,1.8vh);
+  --stage-gap: clamp(16px,2.7vh,38px);
+  min-height: calc(100vh - var(--bar) - 1px);
+  min-height: calc(100svh - var(--bar) - 1px);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding-block: var(--stage-gap) max(14px,env(safe-area-inset-bottom));
+}
+.eventName { font-size: clamp(22px,calc(var(--scale,1.25vw) * 1.78),48px); font-weight: 600; line-height: 1.35 }
+.eventMeta {
+  font-size: clamp(13px,calc(var(--scale) * .94),24px);
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  margin-top: 6px;
+}
+.teams,.clockRow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--pair-gap) minmax(0,1fr);
+  width: 100%;
+}
+.teams { margin-top: var(--stage-gap) }
+.teams::after {
+  content: "VS";
+  color: var(--dim);
+  grid-area: 1/2;
+  place-self: center;
+  font-size: clamp(14px,var(--scale),28px);
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: .35em .9em;
+  padding: clamp(12px,1.7vh,28px) clamp(16px,2vw,32px);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background-color: var(--card);
+  transition: background-color .25s, border-color .25s;
+}
+.team + .team { grid-column: 3 }
+.team.active,.clockCard.selected {
+  border-color: color-mix(in srgb,var(--team) 64%,var(--line));
+  background-color: color-mix(in srgb,var(--team) 8%,var(--card));
+}
+.team .badge {
+  color: var(--team);
+  font-size: clamp(13px,calc(var(--scale) * .89),28px);
+  font-weight: 550;
+}
+.teamName { max-width: 100%; font-size: clamp(19px,calc(var(--scale) * 1.47),46px) }
+.stance {
+  color: var(--label);
+  font-size: clamp(14px,var(--scale),32px);
+  flex: 0 0 100%;
+  white-space: pre-wrap;
+}
+.clockArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--stage-gap) 0;
+}
+.speaking { display: flex; align-items: center; justify-content: center; gap: 15px }
+.speaker { font-size: clamp(24px,calc(var(--scale) * 2.1),66px) }
+.stateLine {
+  display: inline-flex;
+  align-items: center;
+  gap: .52em;
+  font-size: clamp(13px,calc(var(--scale) * .86),25px);
+  font-weight: 500;
+  flex-shrink: 0;
+  color: var(--accent);
+  background: color-mix(in srgb,currentColor 10%,transparent);
+  padding: .32em .85em;
+  border-radius: 2em;
+}
+.stateLine[data-state="已暂停"] { color: var(--amber) }
+.stateLine[data-state$="时间到"] { color: var(--urgent) }
+.stateLine::before {
+  content: "";
+  width: .46em;
+  height: .46em;
+  background-color: currentColor;
+  border-radius: 50%;
+}
+.clockRow:not(:empty) { margin-top: clamp(6px,1.1vh,18px) }
+.clockCard {
+  display: grid;
+  grid-template-columns: 1fr min(53%,64vh) 1fr;
+  grid-template-rows: auto minmax(22px,1.45em);
+  row-gap: clamp(8px,1.35vh,22px);
+  align-items: center;
+  min-width: 0;
+  font-size: clamp(14px,var(--scale),28px);
+}
+.clockCard:not(.dual) { grid-column: 1/-1 }
+.clockCard .digits,.clockLabel { grid-column: 1/-1 }
+.clockCard .digits {
+  font-size: clamp(78px,min(16.5vw,22.8vh),380px);
+  color: var(--clock,var(--fg));
+  line-height: 1;
+}
+.track {
+  grid-column: 2;
+  height: clamp(4px,.55vh,10px);
+  border-radius: 10px;
+  background: var(--edge);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--clock,var(--accent));
+  border-radius: inherit;
+  transform-origin: left;
+}
+.warning {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 1em;
+  font-size: .95em;
+  color: var(--clock,var(--sub));
+  white-space: nowrap;
+  font-weight: 550;
+}
+.next { color: var(--sub); font-size: clamp(14px,calc(var(--scale) * .96),28px); margin-top: clamp(10px,1.7vh,30px) }
+.clockRow:has(.dual) { margin-top: clamp(12px,2vh,30px) }
+.clockCard.dual {
+  grid-template-columns: 1fr 58% 1fr;
+  grid-template-rows: auto auto minmax(22px,1.5em);
+  border-radius: 16px;
+  padding: clamp(11px,2vh,22px) 0;
+  border: 1px solid var(--line);
+  row-gap: clamp(4px,.75vh,16px);
+  transition: border-color .23s, background-color .23s;
+}
+.clockCard.dual + .dual { grid-column: 3 }
+.clockLabel { color: var(--sub); font-size: 1em }
+.dual.selected { border-color: var(--team) }
+.dual.selected .clockLabel { color: var(--team); font-weight: 600 }
+.dual .track i { background: var(--clock,var(--team)) }
+.dual .warning { margin-left: .7em; font-size: .86em }
+.clockCard.dual .digits { font-size: clamp(46px,min(11vw,15.5vh),260px) }
+.desk { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px }
+#actions button { min-height: 46px; padding-inline: 18px; font-size: 15px }
+#actions button.primary { min-width: 146px }
+#actions button:has(.icon path[d^="m10 6"]) { flex-direction: row-reverse }
+#actions button:nth-last-child(-n+2):not(:has(svg)) { color: var(--blue) }
+#actions button:last-child:not(:has(svg)) { color: var(--red) }
+.secondary {
+  margin-top: var(--stage-gap);
+  padding-top: clamp(10px,1.75vh,28px);
+  border-top: 1px solid var(--line);
+  gap: 4px clamp(2px,.55vw,12px);
+}
+.secondary .flat { font-size: 14px; padding-inline: clamp(9px,1.1vw,18px); min-height: 38px }
+.secondary .icon { color: var(--sub) }
+.secondary .flat:last-child { color: var(--urgent) }
+.secondary .flat:last-child:hover { background: color-mix(in srgb,var(--urgent) 10%,transparent) }
+.secondary .flat:nth-last-child(2) { color: var(--sub); margin-left: 12px; position: relative }
+.secondary .flat:nth-last-child(2)::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  height: 16px;
+  width: 1px;
+  background: var(--edge);
+}
+#match:has(.clockRow:empty) .speaker { font-size: clamp(32px,4vw,110px) }
+
+/* 全屏和独立投影窗口 */
+.immersive header.main,.immersive .secondary,.mirror header.main,.mirror .desk,.mirror .secondary { display: none }
+:is(.immersive,.mirror) #match {
+  --scale: min(1.6vw,2.52vh);
+  width: calc(100% - var(--gutter) * 2);
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 72px;
+}
+.mirror #match { padding-bottom: var(--stage-gap) }
+:is(.immersive,.mirror) .clockArea { flex: 0 1 auto }
+:is(.immersive,.mirror) .clockCard:not(.dual) .digits { font-size: min(23vw,31vh) }
+:is(.immersive,.mirror) .clockCard.dual .digits { font-size: min(13.3vw,21vh) }
+:is(.immersive,.mirror) .clockCard.dual .warning { font-size: clamp(12px,1.24vw,32px) }
+:is(.immersive,.mirror) .team { border-radius: clamp(14px,1.25vw,36px) }
+.immersive:not(.mirror) #actions {
+  position: fixed;
+  bottom: max(10px,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96vw;
+  padding: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px #0002;
+  z-index: 3;
+  transition: opacity .18s;
+}
+.immersive.idle #actions:not(:focus-within) { opacity: 0; pointer-events: none }
+.immersive.idle { cursor: none }
+.mirror #projectFull {
+  position: fixed;
+  bottom: max(12px,env(safe-area-inset-bottom));
+  right: 12px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.mirror #projectFull:hover,.mirror #projectFull:focus-visible { opacity: 1 }
+
+/* 结束画面 */
+.end {
+  min-height: calc(100svh - var(--bar) - 1px);
+  padding-block: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.end .mark { width: clamp(40px,4vw,100px); height: auto; margin-bottom: 24px }
+.end .eventName { max-width: 100%; font-size: clamp(18px,1.75vw,44px); color: var(--label) }
+.end h1 { margin: .2em 0 .12em; font-size: clamp(46px,6.1vw,140px); letter-spacing: .055em }
+.end p { font-size: clamp(18px,1.5vw,36px); color: var(--sub); letter-spacing: .12em }
+.end button { margin-top: clamp(34px,6vh,68px); min-height: 46px; padding-inline: 24px }
+:is(.mirror,.immersive) .end { min-height: 100svh }
+
+/* 快捷键、流程编辑、设置与确认对话框 */
+html:has(dialog[open]) { overflow: hidden }
+dialog {
+  width: min(570px,100vw - 32px);
+  max-height: min(88vh,940px);
+  max-height: min(90dvh,940px);
+  color: var(--fg);
+  background: var(--card);
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 25px 90px #0004,0 4px 20px #0001;
+  overscroll-behavior: contain;
+}
+dialog:has(.dialogActions),dialog:has(.keyRow) { width: min(460px,100vw - 32px) }
+dialog:has(.fieldtimes),dialog:has(.rulelist) { width: min(620px,100vw - 32px) }
+dialog::backdrop { background: var(--shade); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+.dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 18px 15px 25px;
+  background: var(--card);
+}
+.dialogHead .only { color: var(--sub) }
+.dialogHead .icon { width: 21px; height: 21px }
+.credit { display: none }
+dialog:has(.keyRow) .credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 14px 25px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 12px;
+}
+.credit a { color: inherit; text-decoration: none }
+.credit a:hover, .credit a:focus-visible { color: var(--accent); text-decoration: underline }
+.content {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  padding: 22px 25px 25px;
+  gap: 17px;
+}
+.content .tools { gap: 9px }
+.content .primary { min-height: 42px; padding-inline: 20px }
+.content .between.tools,.content .tools:has(input[type="color"]) {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.content .tools:has(input[type="color"]) { gap: 12px 18px; align-items: end; margin-top: 4px }
+.content .tools:has(input[type="color"]) + .tools { border-top: 1px solid var(--line); padding-top: 17px }
+.content .field:has([type=color]) { font-size: 13px; text-align: center }
+.content .two:has(.check) { gap: 17px 14px; margin: 3px 0 6px }
+.check { font-size: 14px; cursor: pointer }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer }
+input[type=range] + span { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums }
+input[type=color] {
+  width: 100%;
+  height: 40px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 4px;
+  cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
+input[type=color]::-webkit-color-swatch { border-radius: 5px; border: none }
+input[type=color]::-moz-color-swatch { border-radius: 5px; border: none }
+input[type=checkbox] {
+  appearance: none;
+  cursor: pointer;
+  border-radius: 20px;
+  background: var(--edge);
+  margin: 0;
+  width: 35px;
+  height: 21px;
+  flex: none;
+  transition: background-color .2s;
+}
+input[type=checkbox]::before {
+  content: "";
+  display: block;
+  background: white;
+  width: 15px;
+  height: 15px;
+  margin: 3px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform .22s var(--ease);
+}
+input[type=checkbox]:checked { background: var(--fill) }
+input[type=checkbox]:checked::before { transform: translateX(14px); background: var(--ink) }
+.content .tools:has(+ .field) button:nth-child(3) { color: var(--urgent) }
+.content .tools:has(+ .field) button:last-child { margin-left: auto }
+.small + .fieldtimes { margin-top: -9px }
+.fieldtimes input { font-variant-numeric: tabular-nums }
+.dialogActions { margin-top: 8px; justify-content: flex-end }
+.dialogActions button { min-width: 86px }
+.content p { line-height: 1.75 }
+.rulelist { margin: 0; padding-left: 1.7em; color: var(--label); line-height: 1.75 }
+.rulelist li { padding-left: 7px }
+.rulelist li + li { margin-top: 11px }
+.rulelist li::marker { color: var(--accent); font-variant-numeric: tabular-nums }
+.content:has(.keyRow) { gap: 0; padding-block: 8px 14px }
+.keyRow { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-size: 14px }
+.keyRow + .keyRow { border-top: 1px solid var(--line) }
+.key {
+  font: 13px/1.6 var(--mono);
+  color: var(--label);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  padding: 1px 9px;
+  border-radius: 6px;
+}
+.content:has(.overview) { gap: 5px; padding: 12px }
+.overview {
+  min-width: 0;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  padding: 11px 14px;
+  background: transparent;
+  border-color: transparent;
+}
+.overview small { flex-shrink: 0; font-size: 12px }
+.overview.current,.overview.current:enabled:hover { background: var(--wash); border-color: var(--highlight); color: var(--accent) }
+.overview.current small { color: inherit }
+#notice {
+  position: fixed;
+  bottom: max(28px,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  color: var(--bg);
+  background: var(--fg);
+  z-index: 8;
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 12px;
+  box-shadow: 0 6px 32px #0002;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 尺寸适配 */
+@media (min-width: 1600px) {
+  #match,body:has(#match:not([hidden])) .bar { width: min(88vw,2480px) }
+  :is(.immersive,.mirror) #match { width: calc(100% - 2 * var(--gutter)) }
+  #actions button { min-height: 50px; font-size: 16px; padding-inline: 22px }
+  .secondary .flat { font-size: 15px }
+  #actions .icon { width: 20px; height: 20px }
+}
+@media (max-width: 1080px) {
+  :root { --gutter: 3.3vw }
+  #actions { gap: 7px }
+  #actions button { padding-inline: 13px; min-width: 0; min-height: 44px; font-size: 14px }
+  .secondary .flat { font-size: 13px; padding-inline: 8px }
+}
+@media (max-width: 920px) {
+  #match { --pair-gap: 36px; --stage-gap: clamp(16px,2.4vh,24px) }
+  .team { padding-inline: 12px }
+  .teams::after { font-size: 12px }
+  .secondary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px }
+  .secondary .flat:nth-last-child(2) { margin: 0 }
+  .secondary .flat:nth-last-child(2)::before { display: none }
+  .clockCard.dual { grid-template-columns: 1fr 49% 1fr }
+  .dual .warning { font-size: 12px; margin-left: 4px }
+  #actions button { padding-inline: 10px; gap: 6px }
+}
+@media (max-width: 880px) {
+  :root { --bar: 64px; --gutter: clamp(18px,4vw,32px) }
+  #actions:has(button:nth-child(7)) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) }
+  #actions:has(button:nth-child(7)) button:nth-child(5) { grid-column: span 2 }
+}
+@media (max-width: 740px) {
+  :root { --bar: 60px; --gutter: 16px; --radius: 15px }
+  .brand { gap: 8px }
+  .mark { width: 29px; height: 29px }
+  .brand span { font-size: 20px }
+  .brand small,.shortcut span { display: none }
+  .utilities { gap: 2px }
+  .utilities .shortcut { width: 38px; padding: 0 }
+  .online { font-size: 12px; gap: 7px }
+  .online::after { margin-inline: 6px }
+  .dot { width: 6px; height: 6px }
+  .field { --input-h: 44px }
+  label.field { gap: 6px; font-size: 13px }
+  input:not([type=checkbox],[type=color],[type=range]),textarea,select {
+    font-size: 16px;
+    padding: 9px 11px;
+    border-radius: 9px;
+  }
+  input::placeholder,textarea::placeholder { font-size: 14px }
+  select { padding-right: 32px }
+  h2 { font-size: 17px }
+  .clockCard.dual {
+    grid-template-columns: 1fr 78% 1fr;
+    grid-template-rows: auto auto 9px auto;
+    row-gap: 6px;
+    padding: 14px 0 7px;
+  }
+  .dual .warning { grid-column: 1/-1; margin: 0; justify-self: center; min-height: 1.5em }
+  .clockCard.dual .digits { font-size: min(13vw,16vh) }
+  .dual .clockLabel { font-size: 13px }
+  .eventMeta { font-size: 12px; line-height: 1.65 }
+  .team { padding: 12px 9px; gap: 4px 8px }
+  .stance { font-size: 13px }
+  .clockCard:not(.dual) .digits { font-size: min(23vw,23vh) }
+  .immersive:not(.mirror) #match { padding-bottom: 126px }
+  #actions button { padding-inline: 9px }
+}
+@media (max-width: 600px) {
+  #match { --pair-gap: 10px; --stage-gap: 17px }
+  .teams::after { display: none }
+  .team { border-radius: 12px }
+  .team .badge { font-size: 12px }
+  .teamName { font-size: 17px; flex: 0 0 100% }
+  .eventName { font-size: 20px }
+  .eventMeta { margin-top: 5px; word-break: keep-all }
+  .speaking { gap: 9px }
+  .speaker { font-size: clamp(19px,4.9vw,24px) }
+  .stateLine { font-size: 12px; padding-inline: .65em }
+  .next { margin-top: 7px; font-size: 13px }
+  .clockCard { grid-template-columns: 1fr 52% 1fr }
+  .warning { margin-left: 7px; font-size: 12px }
+  #actions,#actions:has(button:nth-child(7)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+  #actions:has(button:nth-child(7)) button:nth-child(5) { grid-column: auto }
+  #actions:has(button:nth-child(7)) button:nth-child(3) { grid-column: 1/-1 }
+  .immersive:not(.mirror) #actions { width: calc(100% - 20px); max-width: 390px; gap: 6px }
+  .immersive:not(.mirror) #actions button:last-child:nth-child(odd) { grid-column: 1/-1 }
+  .immersive:not(.mirror) #match { padding-bottom: 179px }
+  .secondary { gap: 4px 0 }
+  .secondary .flat { min-height: 42px; padding-inline: 0; font-size: clamp(11px,3.2vw,14px) }
+  .secondary .icon { display: none }
+  dialog { border-radius: 16px }
+  .dialogHead { padding: 10px 10px 10px 17px }
+  .content { gap: 15px; padding: 16px 17px 18px }
+  .content .two:not(.fieldtimes) { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .content .tools { gap: 7px }
+  .content .tools:not(.dialogActions):not(.between) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .content .tools:not(.between):not(.dialogActions):has(>button:nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .content .tools:has(+ .field) button:last-child { margin-left: 0 }
+  .content .tools:not(.between):not(.dialogActions):has(+ .field) { grid-template-columns: repeat(3,minmax(0,1fr)) 1.25fr }
+  .content .tools:has(+ .field) button { gap: 3px; padding-inline: 3px }
+  .content .tools:has(+ .field) .icon { width: 16px; height: 16px }
+  .content .between.tools { padding-top: 13px }
+  .content .between.tools button { padding-inline: 14px }
+  .content .tools button { font-size: 13px; padding: 7px 8px }
+  .content .tools:has(input[type=color]) { gap: 10px; padding-top: 14px }
+  .content .field:has([type=color]) { text-align: left }
+  .content .check { font-size: 14px; justify-content: space-between; flex-direction: row-reverse }
+  .rulelist { font-size: 14px }
+  .fieldtimes { gap: 10px }
+  .keyRow { font-size: 13px }
+  .key { font-size: 12px }
+  .content:has(.overview) { padding: 8px }
+  .overview { padding-inline: 9px }
+}
+@media (max-width: 440px) {
+  .content .tools:not(.between) button { padding-inline: 5px }
+}
+@media (max-width: 380px) {
+  .content .tools:has(+ .field) .icon { display: none }
+}
+@media (max-width: 360px) {
+  :root { --gutter: 12px }
+  .content .tools button { font-size: 12px }
+  .content .tools,.content .two { gap: 5px }
+  .warning { font-size: 11px; margin-left: 4px }
+  .clockLabel { letter-spacing: -.025em }
+  #match { --pair-gap: 8px }
+  .speaker { font-size: 18px }
+}
+@media (max-height: 800px) and (min-width: 881px) {
+  :root { --bar: 60px }
+}
+@media (max-height: 800px) {
+  dialog { --input-h: 40px; max-height: calc(100dvh - 36px) }
+  .dialogHead { padding-block: 10px }
+  .content { padding-block: 16px 18px; gap: 13px }
+  .content .field { gap: 5px }
+  .content .between.tools { padding-top: 13px }
+  .content .stack { gap: 13px }
+}
+@media (max-height: 680px) and (min-width: 741px) {
+  :root { --bar: 52px }
+  #match { --stage-gap: 12px }
+  .team { padding-block: 10px }
+  .secondary { padding-top: 7px }
+  .clockCard:not(.dual) .digits { font-size: 21vh }
+}
+@media (max-height: 700px), (max-width: 600px) {
+  .content > :is(.between.tools,.dialogActions),.content > form > .primary {
+    position: sticky;
+    bottom: -1px;
+    padding-block: 10px;
+    background: var(--card);
+    box-shadow: 0 8px 0 var(--card);
+    z-index: 1;
+  }
+  .content > form > .primary { background: var(--fill) }
+  .content:has(> .between.tools),.content:has(> form) { padding-bottom: 10px; gap: 12px }
+}
+
+@media (min-width:881px) and (min-height:681px) and (max-height:716px) {
+}
+/* 手机横屏优先保证读数和进度条完整可见。 */
+@media (orientation:landscape) and (max-height:540px) {
+  :root { --bar: 44px; --gutter: max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) }
+  .brand span { font-size: 18px }
+  .mark { width: 27px; height: 27px }
+  #match { --stage-gap: clamp(5px,1.8vh,9px); --pair-gap: 16px }
+  .teams::after { display: none }
+  .eventName { font-size: clamp(16px,4.5vh,22px) }
+  .eventMeta { font-size: 12px; margin-top: 0; line-height: 1.35 }
+  .speaking { gap: 10px }
+  .speaker { font-size: clamp(17px,5.2vh,24px) }
+  .stateLine { font-size: 12px; padding: 2px 9px }
+  .team { gap: 2px 10px; padding: 1.35vh 10px; border-radius: 10px }
+  .team .badge,.clockCard .clockLabel { font-size: 12px; line-height: 1.3 }
+  .teamName { font-size: clamp(15px,4.5vh,21px); flex: 0 1 auto }
+  .stance { font-size: clamp(12px,3.25vh,16px); line-height: 1.25 }
+  .clockArea .clockRow:not(:empty) { margin-top: 1.3vh }
+  .clockCard,.clockCard.dual { grid-template-columns: 1fr 55% 1fr; row-gap: 2px; grid-template-rows: auto 16px }
+  .clockCard.dual { padding: 4px 0 2px; border-radius: 11px; grid-template-rows: auto auto 16px }
+  .clockCard .warning,.clockCard.dual .warning {
+    grid-column: 3; margin-left: 4px; min-height: 0; justify-self: start; font-size: 11px;
+  }
+  .clockCard:not(.dual) .digits { font-size: min(21vh,15vw) }
+  .clockCard.dual .digits { font-size: min(14.5vh,10vw) }
+  .next { font-size: 12px; margin-top: 1vh }
+  #actions,#actions:has(button:nth-child(7)) { display: flex; gap: 5px }
+  #actions button,#actions button.primary {
+    font-size: 13px;
+    padding: 5px 10px;
+    min-height: 38px;
+    min-width: 0;
+    gap: 4px;
+  }
+  #actions .icon { width: 16px; height: 16px }
+  .secondary { margin-top: 12px }
+  .immersive:not(.mirror) #match { padding-bottom: max(61px,calc(52px + env(safe-area-inset-bottom))) }
+  .immersive:not(.mirror) #actions { width: max-content; max-width: 96%; bottom: max(5px,env(safe-area-inset-bottom)); padding: 5px }
+  .immersive:not(.mirror) .clockCard:not(.dual) .digits { font-size: 25vh }
+  .immersive:not(.mirror) .clockCard.dual .digits { font-size: 17vh }
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:740px) {
+  #actions button,#actions button.primary { padding-inline: 7px; font-size: 12px }
+  #actions button:not(.primary) .icon { display: none }
+  .clockCard.dual { grid-template-columns: 1fr 45% 1fr }
+}
+
+/* 过渡仅用于界面反馈，不参与倒计时或投影同步。 */
+@keyframes reveal { from { opacity: .55; transform: translateY(6px) } }
+@keyframes opening { from { opacity: 0; transform: translateY(6px) scale(.989) } }
+@keyframes fade { from { opacity: 0 } }
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] { animation: opening .2s var(--ease) }
+  dialog[open]::backdrop,#notice,.end { animation: fade .18s ease-out }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition: none !important; animation: none !important }
+}
+
+/* 配置、赛场及弹窗共用同一组颜色和尺寸。 */
+:root {
+  --bg:#101113; --card:#191b1e; --field:#131518; --button:#202328; --hover:#2b2e34;
+  --line:#2d3035; --edge:#363a40; --fg:#f4f5f7; --label:#d4d7dd; --sub:#a2a8b3; --dim:#9198a3;
+  --accent:#b3cdf6; --fill:#b7d2fb; --ink:#132237;
+  --wash:color-mix(in srgb,var(--accent) 9%,transparent); --highlight:transparent;
+  --shadow:0 3px 16px rgb(0 0 0 / 7%); --bar:clamp(62px,8vh,78px);
+  --radius:18px; --control:9px; --shade:#0305079c;
+}
+:root.light {
+  --bg:#f3f5f7; --card:#fff; --field:#fcfdfe; --button:#fff; --hover:#f0f3f6;
+  --line:#e3e6eb; --edge:#d4d9e0; --fg:#191d24; --label:#353c47; --sub:#5f6876; --dim:#6b7482;
+  --accent:#305b93; --fill:#2b4f7e; --ink:#fff;
+  --shadow:0 3px 14px rgb(31 45 70 / 3%); --shade:#15233957;
+}
+html, .workspace, .team, dialog, .clockCard.dual {transition:background-color .18s,border-color .18s,color .18s}
+button { border-radius:var(--control) }
+button.primary,button.primary:enabled:hover {box-shadow:none}
+input:not([type=checkbox],[type=color],[type=range]),textarea,select {border-radius:var(--control)}
+.main {border-color:var(--line-soft)}
+body:has(#setup:not([hidden])) .main .bar,#setup {width:min(1152px,100% - 2 * var(--gutter))}
+.brand {gap:10px}
+.brand .mark {width:32px;height:30px}
+.brand span {font-size:21px;font-weight:600;letter-spacing:.07em}
+.brand small {font-size:13px;letter-spacing:.012em;line-height:15px;font-weight:450}
+.online .dot {width:6px;height:6px;box-shadow:none;background:var(--sub)}
+.online::after {margin-inline:12px 5px}
+.utilities .flat {padding-inline:12px;font-weight:450;color:var(--label)}
+.utilities .icon {width:18px;height:18px}
+.utilities .themeSwitch {margin-right:-8px;padding:0}
+body:has(#match:not([hidden])) .ruleBtn {display:none}
+
+/* 两列共用行高，较长的队名或自定义赛程可以自然撑开。 */
+#setup {
+  --pad:clamp(26px,2.7vw,40px);
+  --block:clamp(24px,3.55vh,36px);
+  --section-gap:clamp(16px,2.25vh,24px);
+  --field-gap:clamp(14px,2vh,21px);
+  --label-gap:8px;
+  --input-h:clamp(43px,5.1vh,49px);
+  min-height:calc(100svh - var(--bar) - 1px);
+  padding-block:clamp(16px,3vh,32px);
+  display:grid;
+  align-content:center;
+  grid-template-columns:minmax(0,1fr);
+}
+.workspace {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow);
+  display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:auto auto;
+}
+#config, .stage-column {
+  display:grid; grid-row:1/3; grid-template-rows:auto 1fr; grid-template-rows:subgrid;
+  min-width:0;
+}
+.stage-column {border-left:1px solid var(--line)}
+.workspace section {min-width:0;padding:var(--block) var(--pad)}
+.workspace :is(.participants,.flowCard) {
+  position:relative; padding-top:calc(var(--block) - 4px);
+}
+.workspace :is(.participants,.flowCard)::before {
+  content:"";position:absolute;top:0;inset-inline:var(--pad);height:1px;background:var(--line);
+}
+.workspace h1,.workspace h2 {font-size:18px;line-height:1.35;letter-spacing:.015em;font-weight:570}
+.intro,.cap,.participants>.heading,.summaryHead {min-height:30px;gap:10px}
+.intro,.participants>.heading,.summaryHead {margin-bottom:var(--section-gap)}
+.intro,.summaryHead {margin-inline-end:-9px}
+.intro h1 {font-size:20px;font-weight:600}
+.settingsBtn.flat,.linkbtn.flat {
+  min-height:34px; margin:-2px 0; padding:4px 8px; gap:7px;
+  font-size:13px; font-weight:450; color:var(--sub); border-radius:7px;
+}
+:is(.settingsBtn,.linkbtn) .icon {width:16px;height:16px}
+.names {grid-template-columns:1fr;gap:var(--field-gap)}
+#setup label.field {font-size:14px;gap:var(--label-gap)}
+#config .optional {font-size:12px;color:var(--dim);margin-left:4px}
+#config .field input,#config .field textarea {padding-inline:13px;font-size:15px}
+#config .field :is(input,textarea)::placeholder {font-size:14px}
+.participants,.eventFields {display:flex;flex-direction:column}
+.eventFields .names {align-content:start;gap:calc(var(--field-gap) + 6px)}
+.eventFields .intro {margin-bottom:calc(var(--section-gap) + 7px)}
+.workspace .eventFields {padding-bottom:calc(var(--block) + 4px)}
+#sideFields {gap:clamp(14px,1.34vw,20px)}
+.side {min-width:0}
+.sideHead {display:none}
+.side .field + .field {margin-top:var(--field-gap)}
+.side.a,#pvA {--marker:var(--blue)}
+.side.b,#pvB {--marker:var(--red)}
+.teamLabel {display:inline-flex;align-items:center;gap:8px}
+.teamLabel::before,.badge::before {content:"";background:var(--marker,currentColor);width:7px;height:7px;border-radius:100%;flex:none}
+#config textarea {height:clamp(86px,10.5vh,111px);line-height:1.6}
+.formActions {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:auto;padding-top:clamp(21px,3.1vh,32px);
+}
+.formNote {display:flex;align-items:center;gap:6px;color:var(--sub);font-size:12px}
+.formNote .icon {width:14px;height:14px}
+.peeking .formNote .icon {display:none}
+.enter {min-width:154px;min-height:var(--input-h);gap:12px;font-size:15px}
+.enter .icon {transition:transform .2s var(--ease)}
+@media(hover:hover) { .enter:hover .icon {transform:translateX(3px)} }
+
+/* 预览底纹默认静止，只在预览区内跟随指针。 */
+.previewBox {position:relative;isolation:isolate;display:flex;flex-direction:column;cursor:default}
+
+.preview-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: #a6c6ee;
+  opacity: .17;
+  mask-image: linear-gradient(transparent 10%, #000 51%, #000 68%, transparent 98%),
+              linear-gradient(90deg, #000, #0002 43%, #0002 57%, #000);
+  mask-composite: intersect;
+}
+.light .preview-light { color: #466e9a; opacity: .09 }
+.preview-light::before, .preview-light::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(ellipse 95% 118% at -26% -41%,
+      transparent 82%, currentColor 87%, transparent 99%);
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  transition: transform .65s var(--ease);
+}
+.preview-light::after {
+  background: radial-gradient(ellipse 120% 135% at 35% -48%,
+      transparent 78%, currentColor 88%, transparent 93%,
+      transparent 96%, color-mix(in srgb, currentColor 45%, transparent) 98%, transparent);
+  transform: translate(calc(-1 * var(--dx, 0px)), calc(-1 * var(--dy, 0px)));
+}
+.cap {margin-inline-end:-8px}
+.paging {display:flex;align-items:center;gap:3px;margin:-2px 0}
+.paging button.flat {width:32px;height:32px;min-height:0;padding:0;border-radius:7px}
+.paging .icon {width:17px;height:17px}
+#peekIndex {font-size:13px;letter-spacing:.045em;font-variant-numeric:tabular-nums;color:var(--label);white-space:pre}
+.preview {
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding-top:12px;
+}
+.previewName,.previewStage,.eventName,.eventMeta,.teamName,.stance,.speaker,.next,.clockCard,dialog,.phase {
+  overflow-wrap:anywhere;
+}
+.previewName {max-width:100%;font-size:15px;letter-spacing:.02em;line-height:1.45;color:var(--sub)}
+.previewStage {max-width:100%;font-size:17px;letter-spacing:.02em;font-weight:500}
+.digits {
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum","lnum","case";
+  font-weight:500;font-optical-sizing:none;letter-spacing:-.014em;line-height:1.08;
+  padding-right:.014em;white-space:nowrap;
+}
+.previewClock {
+  font-size:clamp(76px,min(8.15vw,11.6vh),122px);font-weight:475;
+  line-height:1;letter-spacing:-.03em;padding:0;margin:3px 0 4px;
+}
+#reels,.enhanced :is(#pvClock,#pvStage) {display:none}
+.enhanced #reels {display:flex;justify-content:center;align-items:center;height:1.06em;letter-spacing:0}
+#reels>span {display:inline-block;height:100%;position:relative;overflow:hidden;overflow:clip;line-height:1.06;margin:0 -.014em}
+#reels>.wheel {width:1ch}
+#reels>.punctuation {padding-inline:.015em}
+#reels>span>span {display:block}
+#reels>.wheel>span {position:absolute;inset:0}
+.previewSides {
+  display:flex;align-items:center;justify-content:center;gap:18px;width:100%;
+  margin-top:clamp(10px,1.3vh,14px);font-size:14px;
+}
+.previewSides .badge {display:inline-flex;flex:0 1 auto;max-width:42%;gap:8px;overflow-wrap:anywhere;color:var(--label)!important}
+.previewSides i {font-size:11px;font-weight:550;letter-spacing:.04em;font-style:normal;color:var(--dim)}
+
+/* 公用的选中底色跟随焦点移动，序号标记当前预览。 */
+.flowCard {display:flex;flex-direction:column}
+.summaryHead .heading {flex-wrap:wrap;gap:3px 14px}
+.summaryHead h2 {white-space:nowrap}
+#expandFlow {display:none}
+.stats {display:flex;align-items:center;color:var(--sub);font-size:13px;white-space:nowrap}
+.stats strong {font-weight:450;font-variant-numeric:tabular-nums}
+.stats>div+div::before {content:"·";margin:0 7px}
+.tray {display:grid;flex:1;grid-template-columns:minmax(0,1fr)}
+.phases {
+  --y:0px;--h:45px;
+  display:grid;grid-auto-rows:auto;gap:4px;
+  min-width:0;isolation:isolate;position:relative;
+}
+@media(min-width:741px) {
+  .phases:not(:has(.phase:nth-child(5))) {align-content:start}
+  .phases:not(:has(.phase:nth-child(5))) .phase {min-height:clamp(43px,6vh,58px)}
+}
+.phases::before {
+  content:"";position:absolute;top:0;left:0;right:0;z-index:-1;border-radius:var(--control);
+  height:var(--h);transform:translateY(var(--y));background:var(--wash);
+  transition:transform .24s var(--ease),height .2s var(--ease);
+}
+.phases.instant::before {transition:none}
+.phase {
+  display:flex;align-items:center;min-width:0;min-height:40px;
+  padding:6px 16px;border-radius:var(--control);gap:18px;
+  color:var(--label);font-size:15px;cursor:pointer;transition:color .18s;
+}
+.phase .num {flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:450;letter-spacing:.025em}
+.phase small {font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
+.phase:is(:hover,[aria-pressed=true]) {color:var(--fg)}
+.phase[aria-pressed=true] {font-weight:550}
+.phase[aria-pressed=true] .num {color:var(--accent);font-weight:600}
+.phase[aria-pressed=true] small {color:var(--label);font-weight:450}
+
+/* 赛场的颜色只表示当前发言方和时间状态。 */
+#match .badge {display:inline-flex;gap:7px}
+#match .team,#match .dual {border-radius:13px}
+#match .team.active,#match .dual.selected {
+  border-color:color-mix(in srgb,var(--team) 61%,var(--line));
+  background:color-mix(in srgb,var(--team) 6%,var(--card));
+}
+#match .dual:not(.selected) {background:var(--card)}
+#match .track {background:var(--edge)}
+#match .track i {border-radius:inherit}
+#match .clockLabel {transition:color .2s}
+#match .stateLine[data-state="准备开始"] {color:var(--label);background:var(--line-soft)}
+#match .stateLine[data-state="计时中"] {color:var(--accent)}
+
+/* 在较矮的电脑屏幕上优先让录入、预览和提交完整可见。 */
+@media (min-width:741px) and (max-height:815px) {
+  :root {--bar:60px}
+  #setup {--input-h:42px;--block:clamp(18px,calc(6vh - 21px),26px);--section-gap:15px;--field-gap:14px;--label-gap:6px;padding-block:16px}
+  .preview {padding-top:8px}
+  .previewName {font-size:14px}
+  .previewClock {font-size:clamp(70px,min(8vw,11.25vh),92px)}
+  .previewStage {font-size:16px}
+  .previewSides {margin-top:9px;font-size:13px}
+  #config textarea {height:clamp(76px,11vh,88px);min-height:74px}
+  .formActions {padding-top:19px}
+  .phase {min-height:37px}
+}
+@media(min-width:741px) and (max-width:1080px) {
+  :root {--gutter:3.2vw}
+  #setup {--pad:2.6vw}
+  #sideFields {gap:12px}
+  #config .field input,#config .field textarea {padding-inline:10px}
+  #config .side .field :is(input,textarea)::placeholder {font-size:13px}
+  .summaryHead .heading {column-gap:9px}
+  .summaryHead .stats {font-size:12px}
+  .stats>div+div::before {margin-inline:4px}
+  .enter {min-width:137px}
+  .phase {gap:14px;padding-inline:13px}
+}
+@media(min-width:741px) and (max-width:880px) {
+  #setup {--pad:20px;--block:23px;--field-gap:15px;--input-h:44px}
+  .workspace {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .stage-column .summaryHead .heading {gap:4px 8px}
+  .summaryHead .stats {font-size:11px}
+  .workspace h2 {font-size:16px}
+  .workspace h1 {font-size:18px}
+  .summaryHead {gap:4px}
+  .settingsBtn.flat,.linkbtn.flat {font-size:12px;gap:4px}
+  #setup label.field,.phase {font-size:14px}
+  .formNote {font-size:11.5px}
+  .enter {min-width:122px;gap:8px}
+  .previewName,.previewSides {font-size:13px}
+  .previewClock {font-size:75px}
+  .previewStage {font-size:15px}
+  .phase {min-height:37px;padding-inline:10px;gap:13px}
+  .phase small {font-size:12px}
+}
+@media(min-width:741px) and (max-height:665px) {
+  :root {--bar:50px}
+  #setup {--block:16px;--section-gap:10px;--field-gap:11px;--label-gap:5px;--input-h:40px;padding-block:12px}
+  #config textarea {min-height:64px;height:64px}
+  .previewClock {font-size:68px}
+  .formActions {padding-top:15px}
+  .phase {min-height:32px}
+}
+
+/* 手机先看预览，在同一面板内展开赛程。 */
+@media(max-width:740px) {
+  :root {--radius:15px;--bar:56px;--gutter:clamp(12px,3.6vw,20px)}
+  .brand {gap:7px}
+  .brand .mark {width:27px;height:26px}
+  .brand span {font-size:19px}
+  .utilities {gap:1px}
+  .utilities .ruleBtn span {display:none}
+  .online {gap:6px}
+  .online::after {margin-inline:4px 5px}
+  .utilities button.flat {padding:0;width:35px;min-height:37px}
+  .utilities button.themeSwitch {margin-right:-7px}
+  body:has(#setup:not([hidden])) .main .bar,#setup {width:min(600px,100% - 2 * var(--gutter))}
+  #setup {
+    --block:19px;--pad:clamp(16px,4.8vw,26px);--field-gap:14px;--section-gap:13px;--label-gap:6px;
+    padding-block:12px max(12px,env(safe-area-inset-bottom));min-height:0;
+  }
+  .workspace {display:flex;flex-direction:column;reading-flow:flex-visual}
+  #config,.stage-column {display:block}
+  .stage-column {order:-1;border-left:0;border-bottom:1px solid var(--line)}
+  .workspace h1,.workspace h2 {font-size:16px}
+  .workspace .previewBox {padding-block:13px 17px}
+  .preview {padding-top:11px}
+  .paging {gap:1px}
+  #peekIndex {font-size:12px}
+  .previewName {font-size:13px}
+  .previewClock {font-size:clamp(65px,18vw,87px);margin-block:3px}
+  .previewStage {font-size:15px}
+  .previewSides {font-size:13px;gap:14px;margin-top:9px}
+  .previewSides .badge,.teamLabel {gap:6px}
+  .workspace .flowCard {padding-block:8px}
+  .summaryHead {margin-bottom:0;gap:5px}
+  .summaryHead .heading {gap:2px 7px}
+  .summaryHead h2>span {display:none}
+  #expandFlow {display:inline-flex;min-height:34px;gap:2px;font-size:14px;color:var(--fg);padding:3px 0;font-weight:560}
+  #expandFlow .icon {width:15px;height:15px;transition:transform .2s}
+  #expandFlow[aria-expanded=true] .icon {transform:rotate(180deg)}
+  .stats {font-size:12px}
+  .stats>div+div::before {margin-inline:4px}
+  .settingsBtn.flat,.linkbtn.flat {gap:5px;font-size:12px}
+  :is(.settingsBtn,.linkbtn) .icon {width:15px;height:15px}
+  .tray {grid-template-rows:0fr;transition:grid-template-rows .24s var(--ease),padding .24s var(--ease)}
+  .tray #phases {min-height:0;overflow:hidden;visibility:hidden}
+  .expanded .tray {grid-template-rows:1fr;padding:6px 0 4px}
+  .expanded .tray #phases {visibility:visible}
+  .phase {font-size:14px;min-height:42px;gap:14px;padding-inline:11px}
+  .phase:focus-visible {outline-offset:-2px}
+  .phase small {font-size:12px}
+  .workspace .eventFields {padding-bottom:var(--block)}
+  .eventFields .intro {margin-bottom:var(--section-gap)}
+  .eventFields .names {gap:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  #sideFields {gap:12px}
+  #setup label.field {font-size:13px}
+  #config .field input,#config .field textarea {font-size:16px;padding-inline:10px}
+  #config .field :is(input,textarea)::placeholder {font-size:13px}
+  #config textarea {height:86px}
+  .formActions {gap:9px;padding-top:19px}
+  .formNote {font-size:11.5px;gap:4px}
+  .formNote .icon {width:13px;height:13px}
+  .enter {min-width:130px;min-height:44px;gap:9px;font-size:14px}
+}
+@media(max-width:374px) {
+  #setup {--pad:14px}
+  .online {font-size:11px}
+  .eventFields .names {grid-template-columns:minmax(0,1fr)}
+  .summaryHead .stats {font-size:11px}
+  .summaryHead .heading {column-gap:4px}
+  .formNote .icon,.linkbtn.flat .icon {display:none}
+  .enter {min-width:115px;padding-inline:12px}
+  #sideFields {gap:9px}
+  #config .side .field :is(input,textarea) {padding-inline:8px}
+  #config .side .field :is(input,textarea)::placeholder {font-size:12px}
+  .formNote {font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px) {
+  :root {--bar:44px;--gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .brand span {font-size:18px}
+  .brand .mark {width:26px;height:25px}
+}
+</style>
+</head>
+<body>
+<header class="main">
+  <div class="bar wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+        <path d="M2 15C2 7.8 7.8 2 15 2h12L16.8 19.9C14.3 24.3 10.9 26 6.4 26H2z"/>
+        <path d="M38 21c0 7.2-5.8 13-13 13H13l10.2-17.9C25.7 11.7 29.1 10 33.6 10H38z" opacity=".74"/>
+      </svg>
+      <span>辩序</span><small lang="en">Debate Timer</small>
+    </div>
+    <div class="utilities row">
+      <span class="online"><i class="dot"></i>离线模式</span>
+      <button class="flat ruleBtn" data-act="rules" aria-label="查看赛事规则" title="赛事规则"><i data-icon="book"></i><span>赛事规则</span></button>
+      <button class="flat shortcut" data-act="help" aria-label="快捷键帮助" title="快捷键帮助">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1.75" y="5" width="20.5" height="14" rx="2.6"/>
+          <path stroke-width="2" d="M6 9h.01m4 0h.01m4 0h.01m4 0h.01M6 12h.01m4 0h.01m4 0h.01m4 0h.01M8 15.3h8"/>
+        </svg>
+        <span>快捷键</span>
+      </button>
+      <button class="only flat themeSwitch" data-act="theme" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon moon"><path d="M20.6 14A9 9 0 0 1 10 3.4 8.95 8.95 0 1 0 20.6 14Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="setup" class="wrap">
+  <div class="workspace">
+    <form id="config" autocomplete="off">
+      <section class="eventFields" aria-labelledby="configTitle">
+        <div class="intro between">
+          <h1 id="configTitle">赛事配置</h1>
+          <button class="flat settingsBtn" type="button" data-act="settings"><i data-icon="sliders"></i>计时与外观</button>
+        </div>
+        <div class="names">
+          <label class="field">
+            <span>赛事名称</span>
+            <input name="title" required placeholder="例如：大学生辩论邀请赛">
+          </label>
+          <label class="field">
+            <span>赛事场次 <span class="optional">选填</span></span>
+            <input name="round" placeholder="例如：决赛" list="rounds">
+          </label>
+          <datalist id="rounds"><option>初赛</option><option>复赛</option><option>半决赛</option><option>决赛</option></datalist>
+        </div>
+      </section>
+      <section class="participants" aria-labelledby="teamsTitle">
+        <div class="heading"><h2 id="teamsTitle">参赛双方</h2></div>
+        <div class="two" id="sideFields"></div>
+        <div class="formActions">
+          <div class="formNote">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14.3v2"/></svg>
+            <span>信息仅保留在当前页面</span>
+          </div>
+          <button class="primary enter" type="submit">进入比赛<i data-icon="forward"></i></button>
+        </div>
+      </section>
+    </form>
+    <aside class="stage-column" aria-labelledby="previewTitle">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><g id="waves"></g></defs></svg>
+      <section class="previewBox">
+        <div class="preview-light" aria-hidden="true"></div>
+        <div class="cap between">
+          <h2 id="previewTitle">赛场预览</h2>
+          <div class="paging" aria-label="预览流程" role="group">
+            <button class="flat" type="button" id="peekPrev" title="预览上一项" aria-label="预览上一项"><i data-icon="prev"></i></button>
+            <span id="peekIndex"></span>
+            <button class="flat" type="button" id="peekNext" title="预览下一项" aria-label="预览下一项"><i data-icon="next"></i></button>
+          </div>
+        </div>
+        <div class="preview">
+          <div class="previewName"><span id="pvTitle"></span><span id="pvRound"></span></div>
+          <div class="previewClock digits">
+            <span id="pvClock"></span>
+            <span id="reels" aria-hidden="true"></span>
+          </div>
+          <div id="pvStage" class="previewStage"></div>
+          <div id="stageReadout" hidden class="previewStage" aria-live="polite" aria-atomic="true"></div>
+          <div class="previewSides">
+            <span class="badge" id="pvA"></span><i lang="en">VS</i><span class="badge" id="pvB"></span>
+          </div>
+        </div>
+      </section>
+      <section class="flowCard" aria-labelledby="flowTitle">
+        <div class="summaryHead between">
+          <div class="heading">
+            <h2 id="flowTitle"><span>赛制流程</span><button id="expandFlow" class="flat" type="button" aria-expanded="false" aria-controls="phases">赛制流程<i data-icon="down"></i></button></h2>
+            <div id="stats" class="stats"></div>
+          </div>
+          <button class="flat linkbtn" data-act="edit">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14.6-.9 5.9 5.9-1L20.2 8.3a2.4 2.4 0 0 0 0-3.4l-1.5-1.5a2.4 2.4 0 0 0-3.4 0ZM13.5 5.4l4.9 4.9"/></svg>
+            编辑流程
+          </button>
+        </div>
+        <div class="tray"><div id="phases" class="phases"></div></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<main id="match" class="wrap" hidden>
+  <div class="event">
+    <div class="eventName" id="eventName"></div>
+    <div class="eventMeta" id="eventMeta"></div>
+  </div>
+  <div class="teams" id="teams"></div>
+  <div class="clockArea">
+    <div class="speaking">
+      <h1 class="speaker" id="speaker"></h1>
+      <div class="stateLine" id="stateLine" role="status"></div>
+    </div>
+    <div class="clockRow" id="clocks"></div>
+    <p id="next" class="next"></p>
+  </div>
+  <nav id="actions" class="desk" aria-label="比赛操作"></nav>
+  <nav id="secondary" class="desk secondary" aria-label="赛事管理"></nav>
+</main>
+<main id="finish" class="wrap end" hidden>
+  <svg class="mark" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+        <path d="M2 15C2 7.8 7.8 2 15 2h12L16.8 19.9C14.3 24.3 10.9 26 6.4 26H2z"/>
+        <path d="M38 21c0 7.2-5.8 13-13 13H13l10.2-17.9C25.7 11.7 29.1 10 33.6 10H38z" opacity=".74"/>
+      </svg>
+  <div id="endTitle" class="eventName"></div>
+  <h1>比赛结束</h1>
+  <p>感谢双方辩手</p>
+  <button data-act="back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>返回赛事配置</button>
+</main>
+<button hidden id="projectFull" data-act="full"><i data-icon="full"></i>切换全屏</button>
+<div id="notice" role="status" hidden></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="between dialogHead"><h2 id="modalTitle"></h2><button class="only flat" id="dismiss" aria-label="关闭面板"></button></div>
+  <div id="content" class="content"></div>
+  <footer class="credit">
+    <a href="https://github.com/ABESCN/BianXu" target="_blank" rel="noopener noreferrer">辩序 · 原作者 ABESCN</a>
+    <span>Apache-2.0</span>
+  </footer>
+</dialog>
+<script>
+
+'use strict';
+const $ = s => document.querySelector(s), el = (tag, cls, txt) => {
+  const n = document.createElement(tag);
+  if (cls)
+    n.className = cls;
+  if (txt !== undefined)
+    n.textContent = txt;
+  return n
+};
+const paths = {
+  theme:
+      'M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4L17 7M7 17l-1.4 1.4m12.8 0L17 17M7 7 5.6 5.6 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  help: 'M3 7h18v11H3z M6 10h1m3 0h1m3 0h1m3 0h.2M7 14h10',
+  flag: 'M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+  teams:
+      'M15 20H2v-2a6.5 6.5 0 0 1 13 0z M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0m4-3a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6h-4',
+  screen: 'M3 4h18v13H3z M12 17v4m-5 0h10',
+  flow: 'M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3',
+  sliders:
+      'M3 7h7m4 0h7M3 17h11m4 0h3 M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m4 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  forward: 'M4 12h15m-6-6 6 6-6 6',
+  book: 'M12 6C8 3 5 4 2 4v14c3 0 7-1 10 2 3-3 7-2 10-2V4c-3 0-6-1-10 2v14',
+  x: 'm6 6 12 12M18 6 6 18',
+  prev: 'm14 6-6 6 6 6',
+  next: 'm10 6 6 6-6 6',
+  reset: 'M3 10a9 9 0 1 1 2 8 M3 4v6h6',
+  play: 'm7 4 13 8-13 8z',
+  pause: 'M8 5v14M16 5v14',
+  swap: 'M3 8h17l-4-4M21 16H4l4 4',
+  full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  up: 'm6 15 6-6 6 6',
+  down: 'm6 9 6 6 6-6',
+  trash: 'M4 6h16m-13 0 1 14h8l1-14M9 6V3h6v3'
+};
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'),
+        p = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('class', 'icon');
+  s.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', paths[name]);
+  s.append(p);
+  return s
+}
+function btn(label, fn, cls = '', symbol = '') {
+  const b = el('button', cls);
+  b.type = 'button';
+  if (symbol)
+    b.append(icon(symbol));
+  if (cls === 'only') {
+    b.title = label;
+    b.setAttribute('aria-label', label)
+  } else
+    b.append(label);
+  b.onclick = fn;
+  return b
+}
+function field(label, input) {
+  const l = el('label', 'field', label);
+  l.append(input);
+  return l
+}
+function input(val, type = 'text') {
+  const i = el('input');
+  i.type = type;
+  i.value = val;
+  i.autocomplete = 'off';
+  return i
+}
+function select(items, val) {
+  const s = el('select');
+  for (const [v, label] of Object.entries(items)) {
+    const o = el('option', '', label);
+    o.value = v;
+    s.append(o)
+  }
+  s.value = val;
+  return s
+}
+function setText(n, t) {
+  if (n.textContent !== t)
+    n.textContent = t
+}
+document.querySelectorAll('[data-icon]').forEach(n => n.replaceWith(icon(n.dataset.icon)));
+for (const a of ['theme', 'help']) $('[data-act="' + a + '"]').append(icon(a));
+$('#dismiss').append(icon('x'));
+const sideName = {
+  a: '正方',
+  b: '反方',
+  both: '双方'
+},
+      modes = {
+        a: '正方单方计时',
+        b: '反方单方计时',
+        cross: '质询共享计时',
+        shared: '双方共享计时',
+        dual: '双方独立交替计时',
+        break: '战术暂停',
+        display: '不计时展示'
+      };
+const groups = [
+  '第一环节 · 陈词和质询', '第二环节 · 小结', '第三环节 · 战术暂停', '第四环节 · 自由辩论',
+  '第五环节 · 总结陈词'
+];
+const template = [
+  [0, '正方一辩陈词', 180, 'a', 'a'], [0, '反方一辩陈词', 180, 'b', 'b'],
+  [0, '反方四辩质询正方一辩', 120, 'cross', 'b'], [0, '正方四辩质询反方一辩', 120, 'cross', 'a'],
+  [0, '反方二辩陈词', 180, 'b', 'b'], [0, '正方二辩陈词', 180, 'a', 'a'],
+  [0, '正方三辩质询反方二辩', 120, 'cross', 'a'], [0, '反方三辩质询正方二辩', 120, 'cross', 'b'],
+  [1, '反方三辩小结', 90, 'b', 'b'], [1, '正方三辩小结', 90, 'a', 'a'],
+  [2, '正反双方战术暂停', 120, 'break', 'both'], [3, '正反双方自由辩论', 240, 'dual', 'a'],
+  [4, '反方四辩总结陈词', 210, 'b', 'b'], [4, '正方四辩总结陈词', 210, 'a', 'a']
+];
+let uid = 0;
+const defaults = () => template.map(
+    ([g, name, seconds, mode, side]) => ({id: ++uid, group: groups[g], name, seconds, mode, side}));
+const state = {
+  page: 'setup',
+  info: {title: '', round: '', a: '', b: '', aStance: '', bStance: ''},
+  flow: defaults(),
+  index: 0,
+  completed: new Set(),
+  opts: {
+    sound: true,
+    thirty: true,
+    last: true,
+    end: true,
+    volume: .85,
+    light: false,
+    a: '#94b9e4',
+    b: '#e9aaa7'
+  },
+  dirty: false
+};
+const stage = () => state.flow[state.index], other = s => s === 'a' ? 'b' : 'a', format = ms => {
+  const n = Math.ceil(Math.max(0, ms) / 1000);
+  return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
+};
+const rules = [
+  '辩手应遵守比赛礼仪及主席指令。', '发言时间用尽后，应停止发言。',
+  '发言应使用普通话，禁止人身攻击及歧视性言论。', '质询者不得自行申论或对质询结果进行引申。',
+  '质询过程中不得要求被质询方仅作是或否的回答。', '被质询者应正面回答问题，不得反问或回避。',
+  '对明显不合理的问题，被质询者可以说明理由后拒绝回答。',
+  '被质询者可以要求重述问题，但不得恶意拖延。',
+  '攻辩中任意一人落座视为完成本方提问，对方选手可在剩余时间内陈辞。'
+];
+for (const s of ['a', 'b']) {
+  const box = el('div', 'side ' + s);
+  box.append(el('div', 'sideHead', sideName[s]));
+  const n = input(''), t = el('textarea');
+  n.name = s;
+  t.name = s + 'Stance';
+  n.required = t.required = true;
+  n.placeholder = '输入' + sideName[s] + '队名';
+  t.placeholder = '输入' + sideName[s] + '完整立场或辩题';
+  box.append(field('队伍名称 *', n), field('辩题 / 立场 *', t));
+  $('#sideFields').append(box)
+}
+// 预览底纹由两组细线形成，比赛投影中不绘制装饰。
+for (let i = 0; i < 32; i++) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute(
+      'd',
+      'M-15 ' + (104 + i * 3) + ' C75 ' + (52 + i * 2) + ' 105 ' + (216 + i * 1.7) + ' 225 ' +
+          (208 + i * 2) + ' S397 ' + (28 + i * 3) + ' 548 ' + (45 + i * 4));
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', '#6ebd97');
+  p.setAttribute('opacity', '.21');
+  p.setAttribute('stroke-width', '.7');
+  $('#waves').append(p)
+}
+function preview() {
+  const d = state.info, s = state.flow[0];
+  $('#pvTitle').textContent = d.title || '赛事名称';
+  $('#pvStage').textContent = s.name;
+  $('#pvClock').textContent = s.mode === 'display' ? '—' : format(s.seconds * 1000);
+  for (const k of ['a', 'b']) {
+    const n = $('#pv' + k.toUpperCase());
+    n.textContent = d[k] || sideName[k] + '队伍';
+    n.style.color = state.opts[k]
+  }
+}
+function summary() {
+  const totals = new Map();
+  let sec = 0;
+  for (const s of state.flow) {
+    totals.set(s.group, (totals.get(s.group) || 0) + 1);
+    sec += s.mode === 'display' ? 0 : s.seconds * (s.mode === 'dual' ? 2 : 1)
+  }
+  const stats = $('#stats');
+  stats.replaceChildren();
+  for (const [v, t] of [[state.flow.length, '个流程'], [
+         sec % 60 ? format(sec * 1000) : sec / 60, sec % 60 ? '总时长（分:秒）' : '分钟总时长'
+       ]]) {
+    const d = el('div');
+    d.append(el('strong', '', v), t);
+    stats.append(d)
+  }
+  $('#phases').replaceChildren(...Array.from(totals, ([g, n], i) => {
+    const d = el('div', 'phase');
+    d.append(
+        el('span', 'num', String(i + 1).padStart(2, '0')), el('span', '', g.split(' · ').pop()),
+        el('small', '', n + ' 项'));
+    return d
+  }));
+  preview()
+}
+const config = $('#config');
+config.oninput = e => {
+  if (e.target.name) {
+    state.info[e.target.name] = e.target.value.trim();
+    e.target.setCustomValidity('');
+    state.dirty = true;
+    preview()
+  }
+};
+function validate(form) {
+  for (const e of form.querySelectorAll('[required]')) {
+    e.setCustomValidity(e.value.trim() ? '' : '请填写此项');
+    if (!e.reportValidity())
+      return false
+  }
+  return form.reportValidity()
+}
+config.onsubmit = e => {
+  e.preventDefault();
+  if (!validate(config))
+    return;
+  sound.unlock();
+  state.index = 0;
+  state.completed.clear();
+  clock.reset();
+  setPage('match');
+  wake()
+};
+// 提示音仅由控制台播放。取消振荡器可立即清除正在发声的提醒。
+const sound = {
+  ctx: null,
+  nodes: new Set(),
+  unlock() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C)
+        return;
+      if (!this.ctx)
+        this.ctx = new C();
+      if (this.ctx.state === 'suspended')
+        this.ctx.resume().catch(() => {})
+    } catch {
+    }
+  },
+  stop() {
+    for (const n of this.nodes) {
+      try {
+        n.stop()
+      } catch {
+      }
+    }
+    this.nodes.clear()
+  },
+  tone(kind, preview = false) {
+    const o = state.opts, c = this.ctx;
+    if (!o.sound || !o[kind] || !c || c.state !== 'running' || !o.volume)
+      return;
+    this.stop();
+    const t = c.currentTime;
+    // 基音保留余韵，泛音先衰减，模拟软槌敲钟。
+    const strike = (offset, hz, length, strength = 1) => {
+      const begin = t + offset;
+      for (const [ratio, weight, decay] of [[1, .68, 1], [2, .16, .55], [3, .055, .34]]) {
+        const oscillator = c.createOscillator();
+        const envelope = c.createGain();
+        const amplitude = o.volume * strength * weight;
+        const end = begin + length * decay;
+        oscillator.type = 'sine';
+        oscillator.frequency.value = hz * ratio;
+        envelope.gain.setValueAtTime(0, begin);
+        envelope.gain.linearRampToValueAtTime(amplitude, begin + .014);
+        envelope.gain.exponentialRampToValueAtTime(amplitude * .52, begin + .105);
+        envelope.gain.exponentialRampToValueAtTime(amplitude * .014, end - .025);
+        envelope.gain.linearRampToValueAtTime(0, end);
+        oscillator.connect(envelope);
+        envelope.connect(c.destination);
+        this.nodes.add(oscillator);
+        oscillator.onended = () => {
+          this.nodes.delete(oscillator);
+          oscillator.disconnect();
+          envelope.disconnect();
+        };
+        oscillator.start(begin);
+        oscillator.stop(end);
+      }
+    };
+    if (kind === 'thirty') {
+      strike(0, 392, 1.65);
+      strike(.95, 523.25, 2.05);
+    } else if (kind === 'last') {
+      const beats = preview ? 5 : 1;
+      for (let i = 0; i < beats; i++) strike(i, 587.33, .84);
+    } else {
+      strike(0, 392, 1.8, .72);
+      strike(.055, 293.66, 1.75, .65);
+    }
+  }
+};
+// 每次只运行一个时间基准。暂停和换方保存毫秒余额，渲染频率不参与扣时。
+const clock = {
+  remaining: {},
+  active: 'a',
+  running: false,
+  started: 0,
+  began: false,
+  seen: {},
+  reset() {
+    sound.stop();
+    const s = stage();
+    this.remaining = {a: s.seconds * 1000, b: s.seconds * 1000};
+    this.active = s.mode === 'dual' ? s.side : 'a';
+    this.running = this.began = false;
+    this.seen = {a: new Set(), b: new Set()}
+  },
+  value(k, now = performance.now()) {
+    return Math.max(
+        0, this.remaining[k] - (this.running && k === this.active ? now - this.started : 0))
+  },
+  start(k = this.active, now = performance.now()) {
+    if (stage().mode === 'display' || this.running || this.remaining[k] <= 0)
+      return;
+    this.active = k;
+    this.started = now;
+    this.began = this.running = true;
+    this.tick(now)
+  },
+  pause(now = performance.now()) {
+    if (this.running) {
+      this.tick(now);
+      if (this.running) {
+        this.remaining[this.active] = this.value(this.active, now);
+        this.running = false
+      }
+    }
+    sound.stop()
+  },
+  tick(now = performance.now()) {
+    if (!this.running)
+      return;
+    const k = this.active, ms = this.value(k, now), seen = this.seen[k], sec = Math.ceil(ms / 1000);
+    if (ms === 0) {
+      this.running = false;
+      this.remaining[k] = 0;
+      sound.tone('end');
+      syncProject();
+      return
+    }
+    // 过期节点直接标记，后台恢复时只考虑当前秒，不补播一串声音。
+    let kind = '';
+    for (const n of [30, 5, 4, 3, 2, 1]) {
+      if (sec <= n && !seen.has(n)) {
+        seen.add(n);
+        if (sec === n)
+          kind = n === 30 ? 'thirty' : 'last'
+      }
+    }
+    if (kind)
+      sound.tone(kind)
+  },
+  switch (k) {
+    const now = performance.now();
+    this.tick(now);
+    if (stage().mode !== 'dual' || this.value(k, now) <= 0 || this.running && k === this.active)
+      return;
+    this.pause(now);
+    this.start(k, now)
+  }
+};
+clock.reset();
+let projection = null, remote = null, wakeLock = null, wakePending = false, noticeTimer, idleTimer,
+    lastPressed = '', lastPressTime = -Infinity, signature = '';
+const isMirror = location.hash === '#projection' && !!window.opener;
+function toast(msg) {
+  $('#notice').textContent = msg;
+  $('#notice').hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => $('#notice').hidden = true, 3300)
+}
+async function wake() {
+  if (state.page !== 'match' || document.hidden || !navigator.wakeLock || wakePending ||
+      wakeLock && !wakeLock.released)
+    return;
+  wakePending = true;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    if (state.page !== 'match')
+      await wakeLock.release()
+  } catch {
+  } finally {
+    wakePending = false
+  }
+}
+function sideColor(side) {
+  const value = state.opts[side];
+  if (!state.opts.light)
+    return value;
+  // 浅色背景上的识别色维持足够文字对比度。
+  const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+  const linear = n => {
+    const v = n / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+  };
+  while (rgb.reduce((sum, n, i) => sum + linear(n) * [.2126, .7152, .0722][i], 0) > .16) {
+    for (let i = 0; i < 3; i++) rgb[i] = Math.floor(rgb[i] * .94);
+  }
+  return 'rgb(' + rgb.join(',') + ')';
+}
+function appearance() {
+  document.documentElement.classList.toggle('light', state.opts.light);
+  for (const [k, v] of [['--blue', sideColor('a')], ['--red', sideColor('b')]])
+    document.documentElement.style.setProperty(k, v);
+  preview()
+}
+function setPage(p) {
+  state.page = p;
+  $('#setup').hidden = p !== 'setup';
+  $('#match').hidden = p !== 'match';
+  $('#finish').hidden = p !== 'finish';
+  $('#endTitle').textContent = state.info.title;
+  if (p === 'setup') {
+    summary();
+    for (const k in state.info) config.elements[k].value = state.info[k]
+  }
+  if (p === 'match') {
+    buildMatch();
+    wake()
+  } else if (wakeLock)
+    wakeLock.release().catch(() => {});
+  if (!isMirror)
+    syncProject();
+  window.scrollTo(0, 0)
+}
+function clockView(k, dual) {
+  const n = el('div', 'clockCard' + (dual ? ' dual' : ''));
+  n.dataset.key = k;
+  n.style.setProperty('--team', sideColor(k));
+  if (dual)
+    n.append(el('div', 'clockLabel'));
+  n.append(el('div', 'digits'));
+  const track = el('div', 'track');
+  track.append(el('i'));
+  n.append(track, el('div', 'warning'));
+  return n
+}
+function buildMatch() {
+  const s = stage(), d = state.info;
+  $('#eventName').textContent = d.title;
+  $('#eventMeta').textContent = [
+    d.round, s.group, '流程 ' + (state.index + 1) + ' / ' + state.flow.length
+  ].filter(Boolean).join('　·　');
+  $('#speaker').textContent = s.name;
+  $('#teams').replaceChildren(...['a', 'b'].map(k => {
+    const t = el('section', 'team');
+    t.dataset.side = k;
+    t.style.setProperty('--team', sideColor(k));
+    t.append(
+        el('span', 'badge', sideName[k]), el('h2', 'teamName', d[k]),
+        el('p', 'stance', d[k + 'Stance']));
+    return t
+  }));
+  $('#clocks').replaceChildren(...(s.mode === 'display'  ? [] :
+                                       s.mode === 'dual' ? ['a', 'b'] :
+                                                           ['a'])
+                                   .map(k => clockView(k, s.mode === 'dual')));
+  $('#next').textContent = state.index + 1 < state.flow.length ?
+      '下一流程　' + state.flow[state.index + 1].name :
+      '最后一个流程';
+  signature = '';
+  render()
+}
+const actionNames = {
+  prev: '上一环节',
+  next: '下一环节',
+  reset: '重置',
+  switch: '切换发言方',
+  overview: '流程总览',
+  full: '全屏投影',
+  settings: '设置',
+  edit: '编辑流程',
+  rules: '赛事规则',
+  back: '返回赛事配置',
+  correct: '修正时间',
+  project: '投影窗口',
+  end: '结束比赛'
+};
+function actionButton(a, label = actionNames[a], cls = '', sym = '') {
+  return btn(label, () => act(a), cls, sym)
+}
+function render() {
+  if (state.page !== 'match')
+    return;
+  const s = stage(), dual = s.mode === 'dual', display = s.mode === 'display', k = clock.active,
+        now = performance.now(), drained = clock.value(k, now) <= 0,
+        all = dual ? drained && clock.value(other(k), now) <= 0 : drained;
+  const status = display ? '展示中' :
+      all                ? '时间到' :
+      clock.running      ? '计时中' :
+      drained            ? sideName[k] + '时间到' :
+      clock.began        ? '已暂停' :
+                           '准备开始';
+  setText($('#stateLine'), status);
+  document.querySelectorAll('.team').forEach(
+      n => n.classList.toggle(
+          'active', dual ? n.dataset.side === k : s.side === 'both' || s.side === n.dataset.side));
+  for (const n of $('#clocks').children) {
+    const key = n.dataset.key, ms = clock.value(key, now), sec = Math.ceil(ms / 1000);
+    const color = sec <= 5 ? 'var(--urgent)' : sec <= 30 ? 'var(--amber)' : '';
+    n.style.setProperty('--clock', color);
+    setText(n.querySelector('.digits'), format(ms));
+    setText(
+        n.querySelector('.warning'),
+        sec === 0     ? '时间到' :
+            sec <= 5  ? '最后 5 秒' :
+            sec <= 30 ? '最后 30 秒' :
+                        '');
+    n.querySelector('.track i').style.transform =
+        'scaleX(' + Math.min(1, ms / (s.seconds * 1000)) + ')';
+    if (dual) {
+      n.classList.toggle('selected', key === k);
+      setText(
+          n.querySelector('.clockLabel'),
+          sideName[key] + ' · ' +
+              (ms === 0                       ? '时间用尽' :
+                   key === k && clock.running ? '正在发言' :
+                                                '等待发言'))
+    }
+  }
+  if (isMirror)
+    return;
+  const sig = [
+    state.index, state.flow.length, status, k, all, !!projection && !projection.closed,
+    stage().mode, document.body.classList.contains('immersive')
+  ].join('/');
+  if (sig === signature)
+    return;
+  signature = sig;
+  const nav = $('#actions');
+  nav.replaceChildren();
+  const prev = actionButton('prev', undefined, '', 'prev');
+  prev.disabled = state.index === 0;
+  nav.append(prev);
+  if (!display) {
+    const b = actionButton(
+        'toggle',
+        clock.running   ? '暂停计时' :
+            all         ? '时间到' :
+            drained     ? '开始' + sideName[other(k)] + '计时' :
+            clock.began ? '继续计时' :
+                          '开始计时',
+        dual && clock.running ? '' : 'primary', clock.running ? 'pause' : 'play');
+    b.disabled = all;
+    nav.append(b)
+  }
+  if (dual) {
+    const b = actionButton('switch', '切换发言方', clock.running ? 'primary' : '', 'swap');
+    b.disabled = clock.value(other(k), now) <= 0;
+    nav.append(b)
+  }
+  nav.append(
+      actionButton('reset', undefined, '', 'reset'),
+      actionButton(
+          'next', state.index === state.flow.length - 1 ? '结束比赛' : '下一环节', '', 'next'));
+  if (document.body.classList.contains('immersive'))
+    nav.append(actionButton('full', '退出投影', '', 'full'));
+  if (dual && !document.body.classList.contains('immersive')) {
+    for (const side of ['a', 'b']) {
+      const button = actionButton(side, sideName[side] + '发言');
+      button.disabled = clock.value(side, now) <= 0 || clock.running && side === k;
+      nav.append(button);
+    }
+  }
+  const sec = $('#secondary');
+  sec.replaceChildren();
+  for (const [a, i] of [
+           ['overview', 'flow'], ['correct', ''], ['full', 'full'], ['project', 'screen'],
+           ['settings', 'sliders'], ['rules', 'book'], ['back', ''], ['end', '']]) {
+    if (a === 'correct' && display)
+      continue;
+    sec.append(actionButton(
+        a, a === 'project' && projection && !projection.closed ? '查看投影窗口' : actionNames[a],
+        'flat', i))
+  }
+}
+function modal(title, ...nodes) {
+  const d = $('#modal');
+  $('#modalTitle').textContent = title;
+  $('#content').replaceChildren(...nodes);
+  if (!d.open)
+    d.showModal();
+  $('#dismiss').focus()
+}
+function closeModal() {
+  if ($('#modal').open)
+    $('#modal').close();
+  if (!isMirror)
+    sound.stop()
+}
+$('#dismiss').onclick = closeModal;
+$('#modal').addEventListener('click', e => {
+  if (e.target === $('#modal')) {
+    const r = e.target.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      closeModal()
+  }
+});
+function confirmAction(title, body, ok, fn) {
+  const row = el('div', 'tools dialogActions');
+  row.append(btn('取消', closeModal), btn(ok, () => {
+               closeModal();
+               fn()
+             }, 'primary'));
+  modal(title, el('p', 'muted', body), row)
+}
+function go(i) {
+  if (i < 0 || i >= state.flow.length || i === state.index)
+    return;
+  const apply = () => {
+    clock.pause();
+    if (i === state.index + 1 || clock.began)
+      state.completed.add(stage().id);
+    state.index = i;
+    state.completed.delete(stage().id);
+    clock.reset();
+    closeModal();
+    buildMatch();
+    syncProject()
+  };
+  if (clock.began)
+    confirmAction(
+        '切换比赛环节？', '当前环节将停止，进入目标环节后等待手动开始。', '确认切换', apply);
+  else
+    apply()
+}
+function endMatch() {
+  confirmAction('确认结束比赛？', '结束后将显示致谢画面。', '结束比赛', () => {
+    clock.pause();
+    state.completed.add(stage().id);
+    setPage('finish')
+  })
+}
+function overview() {
+  modal('赛事流程总览', ...state.flow.map((s, i) => {
+    const b = btn('', () => go(i), 'overview' + (i === state.index ? ' current' : ''));
+    b.append(
+        el('span', '', String(i + 1).padStart(2, '0') + '　' + s.name),
+        el('small', 'muted',
+           i === state.index             ? '当前环节' :
+               state.completed.has(s.id) ? '已完成' :
+                                           '未开始'));
+    return b
+  }))
+}
+function help() {
+  const keys = [
+    ['Space', '开始 / 暂停 / 继续'], ['Enter', '自由辩论切换发言方'],
+    ['← / →', '上一环节 / 下一环节'], ['1 / 2', '正方 / 反方开始发言'], ['R', '重置当前环节'],
+    ['F', '切换全屏'], ['M', '开关提示音'], ['H', '查看快捷键']
+  ];
+  modal('键盘快捷键', ...keys.map(([k, v]) => {
+    const r = el('div', 'keyRow');
+    r.append(el('span', '', v), el('kbd', 'key', k));
+    return r
+  }))
+}
+function times(ms) {
+  const sec = Math.ceil(ms / 1000), row = el('div', 'two fieldtimes'),
+        m = input(Math.floor(sec / 60), 'number'), s = input(sec % 60, 'number');
+  for (const [i, max] of [[m, 99], [s, 59]]) {
+    i.min = 0;
+    i.max = max;
+    i.step = 1;
+    i.required = true
+  }
+  row.append(field('分钟', m), field('秒', s));
+  return {
+    row,
+        read: () =>
+            m.checkValidity() && s.checkValidity() ? Number(m.value) * 60 + Number(s.value) : NaN
+  }
+}
+function correct() {  // 修正前冻结计时，操作完成后由主席手动继续。
+  clock.pause();
+  render();
+  syncProject();
+  const pairs =
+      (stage().mode === 'dual' ? ['a', 'b'] : ['a']).map(k => [k, times(clock.remaining[k])]);
+  const form = el('form', 'stack');
+  for (const [k, t] of pairs) {
+    form.append(el('b', '', pairs.length === 2 ? sideName[k] + '剩余时间' : '当前剩余时间'), t.row)
+  }
+  const b = el('button', 'primary', '应用修正');
+  form.append(b);
+  form.onsubmit = e => {
+    e.preventDefault();
+    for (const [k, t] of pairs) {
+      if (t.read() !== Math.ceil(clock.remaining[k] / 1000))
+        clock.remaining[k] = t.read() * 1000
+    }
+    clock.began = true;
+    closeModal();
+    render();
+    syncProject()
+  };
+  modal('修正剩余时间', el('p', 'muted', '计时已停止。修正后可手动继续。'), form)
+}
+function settings() {
+  const o = state.opts, nodes = [];
+  const checks = el('div', 'two');
+  for (const [key, label] of [
+           ['sound', '全部提示音'], ['thirty', '最后 30 秒 · 双音钟声'], ['last', '最后 5 秒 · 每秒一声'],
+           ['end', '归零结束提醒']]) {
+    const c = input('', 'checkbox');
+    c.checked = o[key];
+    c.onchange = () => {
+      o[key] = c.checked;
+      sound.stop()
+    };
+    const l = el('label', 'check');
+    l.append(c, label);
+    checks.append(l)
+  }
+  nodes.push(checks);
+  const vol = input(o.volume, 'range');
+  vol.min = 0;
+  vol.max = 1;
+  vol.step = .01;
+  const label = el('span', '', Math.round(o.volume * 100) + '%'), r = el('div', 'row');
+  r.append(vol, label);
+  vol.setAttribute('aria-label', '提示音音量');
+  vol.oninput = () => {
+    o.volume = Number(vol.value);
+    label.textContent = Math.round(o.volume * 100) + '%'
+  };
+  const tests = el('div', 'tools');
+  for (const [key, v] of [['thirty', '30 秒'], ['last', '5 秒'], ['end', '结束音']])
+    tests.append(btn('试听' + v, async () => {
+      sound.unlock();
+      try {
+        await sound.ctx?.resume();
+        sound.tone(key, true)
+      } catch {
+      }
+    }));
+  nodes.push(field('提示音音量', r), tests);
+  const sw = el('div', 'tools');
+  for (const k of ['a', 'b']) {
+    const c = input(o[k], 'color');
+    c.oninput = () => {
+      o[k] = c.value;
+      appearance();
+      if (state.page === 'match')
+        buildMatch();
+      syncProject()
+    };
+    sw.append(field(sideName[k] + '识别色', c))
+  }
+  sw.append(btn('互换颜色', () => {
+              [o.a, o.b] = [o.b, o.a];
+              appearance();
+              if (state.page === 'match')
+                buildMatch();
+              syncProject();
+              settings()
+            }, '', 'swap'), btn(o.light ? '切换深色' : '切换浅色', () => {
+              toggleTheme();
+              settings()
+            }));
+  nodes.push(sw);
+  if (state.page === 'match') {
+    const r = el('div', 'tools');
+    r.append(btn('修改赛事信息', editInfo), btn('编辑赛事流程', editor));
+    nodes.push(r)
+  }
+  modal('计时与外观', ...nodes)
+}
+function editInfo() {
+  const f = el('form', 'stack');
+  f.autocomplete = 'off';
+  const fields = {};
+  for (const [k, title] of Object.entries({
+         title: '赛事名称',
+         round: '场次（选填）',
+         a: '正方队名',
+         aStance: '正方辩题',
+         b: '反方队名',
+         bStance: '反方辩题'
+       })) {
+    const n = k.endsWith('Stance') ? el('textarea') : input('');
+    n.value = state.info[k];
+    n.required = k !== 'round';
+    n.oninput = () => n.setCustomValidity('');
+    fields[k] = n;
+    f.append(field(title, n))
+  }
+  f.append(el('button', 'primary', '保存赛事信息'));
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!validate(f))
+      return;
+    for (const k in fields) state.info[k] = fields[k].value.trim();
+    closeModal();
+    buildMatch();
+    syncProject()
+  };
+  modal('修改赛事信息', f)
+}
+// 编辑器只操作临时副本，保存时按流程 ID 对齐当前环节。
+function editor() {
+  let draft = state.flow.map(s => ({...s, min: Math.floor(s.seconds / 60), sec: s.seconds % 60})),
+      idx = state.page === 'match' ? state.index : 0;
+  function draw() {
+    const s = draft[idx],
+          list =
+              select(Object.fromEntries(draft.map((v, i) => [i, (i + 1) + ' · ' + v.name])), idx);
+    list.onchange = () => {
+      idx = Number(list.value);
+      draw()
+    };
+    const top = field('选择要编辑的流程', list), tools = el('div', 'tools');
+    const move = delta => {
+      const j = idx + delta;
+      [draft[idx], draft[j]] = [draft[j], draft[idx]];
+      idx = j;
+      draw()
+    };
+    const up = btn('上移', () => move(-1), '', 'up'), down = btn('下移', () => move(1), '', 'down'),
+          del = btn('删除', () => {
+            draft.splice(idx, 1);
+            idx = Math.min(idx, draft.length - 1);
+            draw()
+          }, '', 'trash');
+    up.disabled = !idx;
+    down.disabled = idx === draft.length - 1;
+    del.disabled = draft.length === 1;
+    tools.append(up, down, del, btn('新增流程', () => {
+                   draft.splice(idx + 1, 0, {
+                     id: ++uid,
+                     group: s.group,
+                     name: '新增发言',
+                     seconds: 60,
+                     min: 1,
+                     sec: 0,
+                     mode: 'a',
+                     side: 'a'
+                   });
+                   idx++;
+                   draw()
+                 }));
+    const name = input(s.name), group = input(s.group), mode = select(modes, s.mode),
+          side = select(
+              s.mode === 'dual' || s.mode === 'cross' ? {a: '正方', b: '反方'} : sideName, s.side);
+    name.oninput = () => {
+      s.name = name.value;
+      list.selectedOptions[0].textContent = (idx + 1) + ' · ' + s.name
+    };
+    group.oninput = () => s.group = group.value;
+    mode.onchange = () => {
+      s.mode = mode.value;
+      s.side = ['a', 'b'].includes(s.mode)   ? s.mode :
+          ['dual', 'cross'].includes(s.mode) ? (s.side === 'b' ? 'b' : 'a') :
+                                               'both';
+      draw()
+    };
+    side.disabled = ['a', 'b', 'break'].includes(s.mode);
+    side.onchange = () => s.side = side.value;
+    const t = times(0), [mi, se] = t.row.querySelectorAll('input');
+    mi.value = s.min;
+    se.value = s.sec;
+    mi.oninput = () => s.min = mi.value;
+    se.oninput = () => s.sec = se.value;
+    const row = el('div', 'two');
+    row.append(field('计时模式', mode), field(s.mode === 'dual' ? '先发方' : '发言方', side));
+    const actions = el('div', 'between tools');
+    actions.append(
+        btn('恢复默认赛制',
+            () => confirmAction(
+                '恢复默认赛制？', '将用默认的 14 项流程替换本次草稿。', '恢复默认',
+                () => {
+                  draft = defaults().map(
+                      v => ({...v, min: Math.floor(v.seconds / 60), sec: v.seconds % 60}));
+                  idx = 0;
+                  draw()
+                })),
+        btn('保存流程', save, 'primary'));
+    const nodes = [
+      top, tools, field('所属环节名称', group), field('流程名称 / 发言辩手或质询双方', name), row
+    ];
+    if (s.mode !== 'display')
+      nodes.push(
+          el('div', 'small muted', s.mode === 'dual' ? '以下时长分别分配给正反双方' : '本流程时长'),
+          t.row);
+    nodes.push(actions);
+    modal('赛事流程编辑器', ...nodes)
+  }
+  function save() {
+    for (let i = 0; i < draft.length; i++) {
+      const s = draft[i], m = Number(s.min), t = Number(s.sec);
+      if (!s.name.trim() || !s.group.trim() ||
+          s.mode !== 'display' &&
+              (s.min === '' || s.sec === '' || !Number.isInteger(m) || !Number.isInteger(t) ||
+               m < 0 || m > 99 || t < 0 || t > 59 || m + t <= 0)) {
+        idx = i;
+        draw();
+        $('#content')
+            .prepend(
+                el('p', 'error',
+                   '请填写环节和发言名称，计时时长须在 00:01 至 99:59 之间，秒数小于 60。'));
+        return
+      }
+    }
+    const old = stage(),
+          flow = draft.map(({min, sec, ...s}) => ({
+                             ...s,
+                             name: s.name.trim(),
+                             group: s.group.trim(),
+                             seconds: s.mode === 'display' ? 0 : Number(min) * 60 + Number(sec)
+                           })),
+          i = flow.findIndex(s => s.id === old.id),
+          changed = i < 0 || ['mode', 'side', 'seconds'].some(k => flow[i][k] !== old[k]);
+    const apply = () => {
+      if (changed)
+        clock.pause();
+      state.flow = flow;
+      state.index = state.page === 'setup' ? 0 : i < 0 ? Math.min(state.index, flow.length - 1) : i;
+      if (changed)
+        clock.reset();
+      state.dirty = true;
+      closeModal();
+      summary();
+      if (state.page === 'match')
+        buildMatch();
+      syncProject()
+    };
+    if (state.page === 'match' && changed && clock.began)
+      confirmAction(
+          '重新准备当前环节？', '此次修改涉及当前计时器，保存将重置当前环节的剩余时间。',
+          '保存并重置', apply);
+    else
+      apply()
+  }
+  draw()
+}
+function toggleTheme() {
+  state.opts.light = !state.opts.light;
+  appearance();
+  if (state.page === 'match')
+    buildMatch();
+  syncProject()
+}
+function showTools() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  if (document.body.classList.contains('immersive'))
+    idleTimer = setTimeout(() => document.body.classList.add('idle'), 2800)
+}
+function immersive(on) {
+  document.body.classList.toggle('immersive', on);
+  showTools();
+  signature = '';
+  render()
+}
+function fullElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement
+}
+async function full() {
+  if (fullElement()) {
+    try {
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+    } catch {
+    }
+    immersive(false);
+    return
+  }
+  if (document.body.classList.contains('immersive')) {
+    immersive(false);
+    return
+  }
+  immersive(true);
+  try {
+    const root = document.documentElement,
+          request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (request)
+      await request.call(root)
+  } catch { /* 页面沉浸布局仍然可用。 */
+  }
+}
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange'])
+  document.addEventListener(ev, () => immersive(!!fullElement()));
+document.addEventListener('pointermove', () => {
+  if (document.body.classList.contains('immersive'))
+    showTools()
+});
+function openProject() {
+  if (projection && !projection.closed) {
+    projection.focus();
+    syncProject();
+    return
+  }
+  const u = new URL(location.href);
+  u.hash = 'projection';
+  projection = window.open(u.href, '_blank', 'popup,width=1100,height=700');
+  if (!projection)
+    toast('投影窗口被拦截，请允许弹窗后重试。');
+  else
+    toast('投影窗口已打开，可移至第二块屏幕。');
+  render()
+}
+function syncProject() {
+  if (isMirror || !projection || projection.closed)
+    return;
+  const now = performance.now();
+  projection.postMessage(
+      {
+        type: 'debate-frame',
+        page: state.page,
+        info: state.info,
+        flow: state.flow,
+        index: state.index,
+        opts: state.opts,
+        active: clock.active,
+        running: clock.running,
+        began: clock.began,
+        remaining: {a: clock.value('a', now), b: clock.value('b', now)},
+        at: Date.now()
+      },
+      '*')
+}
+window.addEventListener('message', e => {
+  const data = e.data;
+  if (!data)
+    return;
+  if (!isMirror) {
+    if (e.source !== projection)
+      return;
+    if (data.type === 'debate-ready')
+      syncProject();
+    return
+  }
+  if (e.source !== window.opener || data.type !== 'debate-frame')
+    return;
+  const prev = remote;
+  remote = JSON.stringify([data.page, data.info, data.flow, data.index, data.opts]);
+  Object.assign(state, {info: data.info, flow: data.flow, index: data.index, opts: data.opts});
+  Object.assign(clock, {
+    active: data.active,
+    remaining: data.remaining,
+    running: data.running,
+    began: data.began,
+    started: performance.now() - Math.max(0, Date.now() - data.at)
+  });
+  if (prev !== remote) {
+    appearance();
+    setPage(data.page === 'setup' ? 'finish' : data.page);
+    $('#finish h1').textContent = data.page === 'setup' ? '等待比赛开始' : '比赛结束';
+    $('#finish p').textContent = data.page === 'setup' ? '控制台正在配置赛事' : '感谢双方辩手'
+  } else
+    render()
+});
+function act(a) {
+  if (isMirror) {
+    if (a === 'full')
+      full();
+    return
+  }
+  if (['toggle', 'switch', 'a', 'b', 'next', 'prev', 'reset'].includes(a)) {
+    const now = performance.now();
+    if (lastPressed === a && now - lastPressTime < 170)
+      return;
+    lastPressed = a;
+    lastPressTime = now
+  }
+  if (a === 'theme')
+    return toggleTheme();
+  if (a === 'help')
+    return help();
+  if (a === 'settings')
+    return settings();
+  if (a === 'edit')
+    return editor();
+  if (a === 'rules') {
+    const ol = el('ol', 'rulelist');
+    rules.forEach(v => ol.append(el('li', '', v)));
+    return modal('赛事规则', ol)
+  }
+  if (a === 'back')
+    return confirmAction(
+        '返回赛事配置？', '将停止本场计时，保留本页填写的赛事信息。', '返回配置', () => {
+          clock.pause();
+          if (document.body.classList.contains('immersive'))
+            full();
+          setPage('setup')
+        });
+  if (state.page !== 'match')
+    return;
+  sound.unlock();
+  clock.tick();
+  switch (a) {
+    case 'toggle':
+      if (clock.running)
+        clock.pause();
+      else {
+        let k = clock.active;
+        if (stage().mode === 'dual' && clock.remaining[k] <= 0)
+          k = other(k);
+        clock.start(k)
+      }
+      break;
+    case 'switch':
+    case 'a':
+    case 'b':
+      clock.switch(a === 'switch' ? other(clock.active) : a);
+      break;
+    case 'next':
+      if (state.index === state.flow.length - 1)
+        endMatch();
+      else
+        go(state.index + 1);
+      break;
+    case 'prev':
+      go(state.index - 1);
+      break;
+    case 'reset':
+      confirmAction('重置当前环节？', '本环节将恢复初始时长，并等待重新开始。', '重置计时', () => {
+        clock.reset();
+        render();
+        syncProject()
+      });
+      break;
+    case 'overview':
+      overview();
+      break;
+    case 'correct':
+      correct();
+      break;
+    case 'project':
+      openProject();
+      break;
+    case 'full':
+      full();
+      break;
+    case 'end':
+      endMatch();
+      break;
+    case 'mute':
+      state.opts.sound = !state.opts.sound;
+      sound.stop();
+      toast(state.opts.sound ? '提示音已开启' : '提示音已关闭');
+      break
+  }
+  render();
+  syncProject()
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b)
+    act(b.dataset.act)
+});
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || $('#modal').open ||
+      e.target.closest('input,textarea,select,[contenteditable="true"]'))
+    return;
+  if (e.key === 'Escape' && document.body.classList.contains('immersive') && !fullElement()) {
+    immersive(false);
+    return
+  }
+  if (isMirror) {
+    if (e.key.toLowerCase() === 'f' && !e.repeat)
+      full();
+    return
+  }
+  if (state.page !== 'match')
+    return;
+  const map = {
+    ' ': 'toggle',
+    enter: 'switch',
+    arrowleft: 'prev',
+    arrowright: 'next',
+    '1': 'a',
+    '2': 'b',
+    r: 'reset',
+    f: 'full',
+    m: 'mute',
+    h: 'help'
+  };
+  const a = map[e.key.toLowerCase()];
+  if (!a || a === 'switch' && stage().mode !== 'dual')
+    return;
+  e.preventDefault();
+  if (!e.repeat) {
+    act(a);
+    showTools()
+  }
+});
+let lastSync = 0;
+function tick() {
+  if (state.page !== 'match')
+    return;
+  if (!isMirror)
+    clock.tick();
+  render();
+  if (!isMirror && performance.now() - lastSync > 800) {
+    lastSync = performance.now();
+    syncProject()
+  }
+}
+setInterval(tick, 75);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    tick();
+    wake();
+    if (isMirror)
+      window.opener?.postMessage({type: 'debate-ready'}, '*')
+  }
+});
+window.addEventListener('focus', tick);
+window.addEventListener('beforeunload', e => {
+  if (!isMirror && (state.dirty || state.page === 'match')) {
+    e.preventDefault();
+    e.returnValue = ''
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (projection && !projection.closed)
+    projection.close()
+});
+window.addEventListener('pageshow', e => {
+  if (e.persisted)
+    location.reload()
+});
+if (isMirror) {
+  document.body.classList.add('mirror');
+  $('#setup').hidden = true;
+  $('#finish button').hidden = true;
+  $('#projectFull').hidden = false;
+  window.opener.postMessage({type: 'debate-ready'}, '*');
+  setInterval(() => {
+    if (!window.opener || window.opener.closed) {
+      clock.running = false;
+      $('#match').hidden = true;
+      $('#finish').hidden = true;
+      $('#notice').hidden = false;
+      $('#notice').textContent = '控制台已关闭'
+    }
+  }, 1000)
+} else {
+  config.reset();
+  summary();
+  appearance()
+}
+
+</script>
+<script>// Copyright 2026-2027 ABESCN · https://github.com/ABESCN/BianXu
+// SPDX-License-Identifier: Apache-2.0
+
+/* 只同步控件的显示和无障碍标签。此处不写入计时器或声音配置。 */
+(() => {
+  const panel = document.getElementById('content');
+  new MutationObserver(() => {
+    // 原控件先赋值后设置步长，浏览器会把初始滑块位置取整。
+    const slider = panel.querySelector('input[type="range"]');
+    if (slider) slider.value = String(state.opts.volume);
+  }).observe(panel, { childList: true });
+
+  const status = document.getElementById('stateLine');
+  new MutationObserver(() => {
+    status.dataset.state = status.textContent;
+  }).observe(status, { childList: true });
+
+  for (const side of document.querySelectorAll('#sideFields .side')) {
+    const name = side.querySelector('.sideHead').textContent;
+    const stance = side.querySelector('textarea');
+    side.querySelector('input').setAttribute('aria-label', name + '队伍名称');
+    stance.setAttribute('aria-label', name + '辩题或立场');
+    stance.placeholder = '输入' + name + '立场或辩题';
+  }
+})();
+</script>
+<script>// Copyright 2026-2027 ABESCN · https://github.com/ABESCN/BianXu
+// SPDX-License-Identifier: Apache-2.0
+
+/*
+ * 赛程预览的索引与比赛指针相互独立。动效仅在配置页响应操作。
+ * 交互设计参考 Motion Primitives 的 Animated Background 和 Sliding Number。
+ */
+(() => {
+  'use strict';
+  if (isMirror) return;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const canMove = () => !motionQuery.matches && !!Element.prototype.animate;
+  const setup = document.getElementById('setup');
+  const surface = setup.querySelector('.stage-column');
+  const phases = document.getElementById('phases');
+  const readout = document.getElementById('stageReadout');
+  const counter = document.getElementById('reels');
+  const peekIndex = document.getElementById('peekIndex');
+  const prev = document.getElementById('peekPrev');
+  const next = document.getElementById('peekNext');
+  const option = { duration: 290, easing: 'cubic-bezier(.22,1,.36,1)' };
+
+  // 两方使用同一套字段样式，排列顺序与表单控件保持原样。
+  for (const side of setup.querySelectorAll('.side')) {
+    const name = side.querySelector('.sideHead').textContent;
+    const [team, stance] = side.querySelectorAll('.field');
+    const title = document.createElement('span');
+    title.className = 'teamLabel';
+    title.textContent = name + '队名';
+    team.firstChild.replaceWith(title);
+    stance.firstChild.nodeValue = name + '立场';
+    side.querySelector('textarea').placeholder = '输入立场或辩题';
+  }
+
+  // 只在预览区翻动发生变化的数字。
+  let previewIndex = 0, lastDisplay = '', groupStarts = [];
+  function drawDigits(text, initial) {
+    if (text === lastDisplay && !initial) return;
+    const previous = lastDisplay;
+    lastDisplay = text;
+    counter.replaceChildren();
+    Array.from(text).forEach((symbol, index) => {
+      const wheel = document.createElement('span');
+      wheel.className = /[0-9]/.test(symbol) ? 'wheel' : 'punctuation';
+      const now = document.createElement('span');
+      now.textContent = symbol;
+      wheel.append(now);
+      counter.append(wheel);
+      if (initial || !canMove() || previous[index] === symbol ||
+          !/[0-9]/.test(previous[index] || '') || !/[0-9]/.test(symbol)) return;
+      const from = Number(previous[index]);
+      let n = Number(symbol) - from;
+      if (n > 5) n -= 10;
+      if (n < -5) n += 10;
+      const step = Math.sign(n);
+      for (let i=0; i<Math.abs(n); i++) {
+        const digit = document.createElement('span');
+        digit.textContent = String((from + step*i + 10) % 10);
+        wheel.append(digit);
+        digit.animate([{transform:'translateY('+100*i*step+'%)'},{transform:'translateY('+100*(i*step-n)+'%)'}],
+          {...option,fill:'both'}).finished.then(()=>digit.remove(),()=>digit.remove());
+      }
+      now.animate([{transform:'translateY('+n*100+'%)'},{transform:'translateY(0)'}],option);
+    });
+  }
+  function mark(row, animate=true) {
+    if (!row || !row.offsetHeight) return;
+    const top = row.offsetTop;
+    const height = row.offsetHeight;
+    if(!animate) phases.classList.add('instant');
+    phases.style.setProperty('--y',top+'px');
+    phases.style.setProperty('--h',height+'px');
+    if(!animate) { void phases.offsetTop; phases.classList.remove('instant'); }
+  }
+  function selectedRow() { return phases.querySelector('[aria-pressed=true]'); }
+  function syncTitle(){
+    const hasTitle = !!state.info.title;
+    if (!state.flow[previewIndex]) return;
+    document.getElementById('pvTitle').textContent = hasTitle ? state.info.title : state.flow[previewIndex].group;
+    document.getElementById('pvRound').textContent = state.info.round ? ' · ' + state.info.round : '';
+  }
+  function selectPreview(i,initial=false){
+    if(!state.flow.length) return;
+    const changed = i !== previewIndex;
+    previewIndex = (i+state.flow.length)%state.flow.length;
+    const s=state.flow[previewIndex];
+    const time = s.mode === 'display' ? '—' : format(s.seconds * 1000);
+    readout.hidden = false;
+    readout.textContent = s.name + (s.mode==='dual' ? ' · 每方' : '');
+    readout.setAttribute('aria-label', '预览第'+(previewIndex+1)+'项，'+readout.textContent+'，'+time);
+    if(!initial && canMove() && changed) {
+      readout.getAnimations().forEach(a=>a.cancel());
+      readout.animate([{opacity:.48,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{...option,duration:200});
+    }
+    drawDigits(time,initial);
+    syncTitle();
+    peekIndex.textContent = String(previewIndex+1).padStart(2,'0') + ' / ' + String(state.flow.length).padStart(2,'0');
+    prev.disabled=next.disabled=state.flow.length===1;
+    const rows=Array.from(phases.children);
+    rows.forEach((row,index)=>row.setAttribute('aria-pressed',String(state.flow[groupStarts[index]].group===s.group)));
+    mark(selectedRow(),!initial);
+    surface.classList.add('enhanced');
+    setup.classList.toggle('peeking', previewIndex > 0);
+    const note = setup.querySelector('.formNote span');
+    note.textContent=previewIndex ? '比赛将从第一项开始' : '信息仅保留在当前页面';
+  }
+  function bindPhases(){
+    const starts = new Map();
+    state.flow.forEach((s,i)=>{if(!starts.has(s.group)) starts.set(s.group,i)});
+    groupStarts = [...starts.values()];
+    const rows=Array.from(phases.children);
+    if(!rows.length || rows.length!==groupStarts.length) return;
+    const numbers=document.getElementById('stats');
+    const [count,total]=numbers.children;
+    if(count && total) {
+      count.lastChild.textContent=' 项';
+      total.lastChild.textContent=total.firstChild.textContent.includes(':')?'（分:秒）':' 分钟';
+    }
+    rows.forEach((row,i)=>{
+      row.setAttribute('role','button');
+      row.tabIndex=0;
+      row.title='预览'+state.flow[groupStarts[i]].name;
+      row.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch') mark(row)});
+      row.addEventListener('focus',()=>mark(row));
+      row.addEventListener('click',()=>selectPreview(groupStarts[i]));
+      row.addEventListener('keydown',e=>{
+        if(e.key===' ' || e.key==='Enter'){ e.preventDefault();row.click();return; }
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+          e.preventDefault();
+          const jump = e.key==='ArrowUp' ? -1 : 1;
+          rows[(i+rows.length+jump)%rows.length].focus();
+        }
+      });
+    });
+    selectPreview(0,true);
+  }
+  prev.addEventListener('click',()=>selectPreview(previewIndex-1));
+  next.addEventListener('click',()=>selectPreview(previewIndex+1));
+  phases.addEventListener('pointerleave',()=>mark(selectedRow()));
+  phases.addEventListener('focusout',()=>mark(selectedRow()));
+  setup.addEventListener('input',syncTitle);
+  new MutationObserver(bindPhases).observe(phases,{childList:true});
+  new MutationObserver(syncTitle).observe(document.documentElement,{attributeFilter:['class','style']});
+  if (window.ResizeObserver) new ResizeObserver(()=>mark(selectedRow(),false)).observe(phases);
+  bindPhases();
+  const expand = document.getElementById('expandFlow');
+  expand.addEventListener('click',()=>{
+    const opening = expand.getAttribute('aria-expanded') !== 'true';
+    expand.setAttribute('aria-expanded',String(opening));
+    surface.classList.toggle('expanded',opening);
+    if(opening)mark(selectedRow(),false);
+  });
+
+
+  // 预览区内的两条弧光只随鼠标移动，比赛页没有持续绘制任务。
+  const box = surface.querySelector('.previewBox');
+  const light = box.querySelector('.preview-light');
+  const resetLight = () => {
+    light.style.removeProperty('--dx');
+    light.style.removeProperty('--dy');
+  };
+  box.addEventListener('pointermove', event => {
+    if (motionQuery.matches || event.pointerType !== 'mouse' || event.target.closest('button')) {
+      resetLight();
+      return;
+    }
+    const { left, top, width, height } = box.getBoundingClientRect();
+    light.style.setProperty('--dx', (20 * ((event.clientX - left) / width - .5)) + 'px');
+    light.style.setProperty('--dy', (24 * ((event.clientY - top) / height - .5)) + 'px');
+  });
+  box.addEventListener('pointerleave', resetLight);
+  motionQuery.addEventListener?.('change', resetLight);
+})();
+</script>
+<!--
+NOTICE
+
+辩序 · BianXu
+Copyright 2026-2027 ABESCN
+
+本软件包含由 ABESCN 原创的「辩序」辩论赛计时器。
+This software includes BianXu, a debate timer originally created by ABESCN.
+
+https://github.com/ABESCN/BianXu
+https://github.com/ABESCN
+
+LICENSE
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+THIRD_PARTY_NOTICES
+
+Motion Primitives
+https://github.com/ibelick/motion-primitives
+
+The preview's sliding numbers and selection highlight take inspiration from
+Sliding Number and Animated Background. BianXu uses native browser APIs.
+
+MIT License
+
+Copyright (c) 2024 ibelick
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body>
+</html>
